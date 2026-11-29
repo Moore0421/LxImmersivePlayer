@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>桌面歌词</title>
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+
+    .lock-btn {
+      position: fixed;
+      top: 8px;
+      right: 10px;
+      z-index: 5;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(12, 12, 18, .55);
+      color: rgba(255, 255, 255, .78);
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      -webkit-app-region: no-drag;
+    }
+
+    .lock-btn:hover {
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+    }
+
+    .lock-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .lock-btn[hidden] {
+      display: none !important;
+    }
+
+    .wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 48px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hint {
+      color: var(--lyric-color, #f7f6fb);
+      opacity: .7;
+      font-size: 18px;
+      font-weight: 600;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, .86);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .line {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--lyric-color, #f7f6fb);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, .9), 0 0 3px rgba(0, 0, 0, .95);
+      transition: opacity .18s ease;
+    }
+
+    .line.prev,
+    .line.next {
+      font-size: calc(var(--lyric-size, 34px) * .55);
+      font-weight: 500;
+      opacity: .34;
+    }
+
+    .line.current {
+      font-size: var(--lyric-size, 34px);
+      font-weight: 700;
+      opacity: 1;
+      line-height: 1.25;
+    }
+
+    .word {
+      color: var(--lyric-color, #f7f6fb);
+      transition: color .08s linear, text-shadow .08s linear;
+    }
+
+    .word.active {
+      color: var(--lyric-highlight, #ff6b9d);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .92), 0 0 16px var(--lyric-highlight, #ff6b9d);
+    }
+
+    .trans {
+      margin-top: 2px;
+      font-size: calc(var(--lyric-size, 34px) * .4);
+      font-weight: 500;
+      opacity: .75;
+      color: var(--lyric-color, #f7f6fb);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, .9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+  </style>
+</head>
+
+<body class="locked">
+  <button class="lock-btn" id="lockBtn" type="button" title="锁定桌面歌词" aria-label="锁定桌面歌词" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+      stroke-linejoin="round">
+      <rect x="5" y="10" width="14" height="10" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  </button>
+  <div class="wrap" id="wrap">
+    <div class="hint" id="hint">桌面歌词已开启 · 播放歌曲后显示歌词</div>
+    <div id="lines"></div>
+  </div>
+
+  <script>
+    const wrap = document.getElementById("wrap");
+    const hint = document.getElementById("hint");
+    const linesEl = document.getElementById("lines");
+    const lockBtn = document.getElementById("lockBtn");
+
+    function applyColors(data) {
+      const color = data && typeof data.color === "string" && /^#[0-9a-f]{6}$/i.test(data.color)
+        ? data.color
+        : "#f7f6fb";
+      const highlight = data && typeof data.highlight === "string" && /^#[0-9a-f]{6}$/i.test(data.highlight)
+        ? data.highlight
+        : "#ff6b9d";
+      const fontSize = Math.min(60, Math.max(20, Number(data && data.fontSize) || 34));
+      document.documentElement.style.setProperty("--lyric-color", color);
+      document.documentElement.style.setProperty("--lyric-highlight", highlight);
+      document.documentElement.style.setProperty("--lyric-size", fontSize + "px");
+    }
+
+    function applyLock(locked) {
+      document.body.classList.toggle("locked", !!locked);
+      lockBtn.hidden = !!locked;
+    }
+
+    lockBtn.addEventListener("click", () => {
+      window.desktopLyrics.lock();
+    });
+    window.desktopLyrics.onLockChanged(applyLock);
+
+    function buildLine(line, time) {
+      const node = document.createElement("div");
+      node.className = "line " + (line.role || "");
+      if (line.role !== "current") {
+        node.textContent = (line.words || []).map((word) => word.word).join("").trim();
+        return node;
+      }
+      for (const word of line.words || []) {
+        const span = document.createElement("span");
+        span.className = "word";
+        span.textContent = word.word;
+        const start = Number(word.startTime) || 0;
+        const end = Number(word.endTime) || start + 1;
+        if (time >= start && time < end) span.classList.add("active");
+        node.appendChild(span);
+      }
+      return node;
+    }
+
+    function render(data) {
+      if (!data || !Array.isArray(data.lines) || !data.lines.length) {
+        linesEl.textContent = "";
+        hint.hidden = false;
+        hint.textContent = data && data.title
+          ? data.title + (data.artist ? " · " + data.artist : "") + " · 暂无歌词"
+          : "桌面歌词已开启 · 播放歌曲后显示歌词";
+        applyColors(data);
+        return;
+      }
+      applyColors(data);
+      hint.hidden = true;
+      linesEl.textContent = "";
+      const time = Number(data.time) || 0;
+      for (const line of data.lines) {
+        const node = buildLine(line, time);
+        if (line.role === "current" && line.translatedLyric) {
+          const trans = document.createElement("div");
+          trans.className = "trans";
+          trans.textContent = line.translatedLyric;
+          node.appendChild(trans);
+        }
+        linesEl.appendChild(node);
+      }
+      wrap.dataset.time = String(time);
+    }
+
+    window.desktopLyrics.onRender(render);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,56 @@
+{
+  "name": "lx-immersive-player",
+  "version": "1.1.5",
+  "private": true,
+  "description": "洛雪沉浸播放器 Electron 单文件便携版",
+  "main": "main.cjs",
+  "author": {
+    "name": "GIGABYTE"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64 --publish never",
+    "launcher": "powershell -NoProfile -ExecutionPolicy Bypass -File launcher/build.ps1"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.gigabyte.lximmersiveplayer",
+    "productName": "LxImmersivePlayer",
+    "asar": true,
+    "npmRebuild": false,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "lx-detector.cjs",
+      "extension-host.cjs",
+      "lx-source-host.cjs",
+      "media-proxy.cjs",
+      "index.html",
+      "desktop-lyrics.html",
+      "desktop-lyrics-preload.cjs",
+      "vendor/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "LxImmersivePlayer-${version}.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
+
