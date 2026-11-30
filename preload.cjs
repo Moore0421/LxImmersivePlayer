@@ -5,7 +5,8 @@ contextBridge.exposeInMainWorld("desktopLauncher", {
 });
 
 contextBridge.exposeInMainWorld("desktopApp", {
-  version: () => ipcRenderer.invoke("app:version")
+  version: () => ipcRenderer.invoke("app:version"),
+  checkUpdate: () => ipcRenderer.invoke("app:check-update")
 });
 
 contextBridge.exposeInMainWorld("desktopWindow", {

@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, Tray, nativeImage, shell, dialog, screen, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const https = require("https");
 const { execFile } = require("child_process");
 const { pathToFileURL } = require("url");
 const {
@@ -481,6 +482,68 @@ if (!gotLock) {
   });
 
   ipcMain.handle("app:version", () => app.getVersion());
+
+  let updateCache = null;
+  let updateCacheAt = 0;
+
+  function compareVersions(a, b) {
+    const left = String(a || "").replace(/^v/i, "").split(/[.+-]/).map((part) => Number(part) || 0);
+    const right = String(b || "").replace(/^v/i, "").split(/[.+-]/).map((part) => Number(part) || 0);
+    const length = Math.max(left.length, right.length);
+    for (let index = 0; index < length; index += 1) {
+      const diff = (left[index] || 0) - (right[index] || 0);
+      if (diff !== 0) return diff > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+
+  function fetchLatestRelease() {
+    return new Promise((resolve, reject) => {
+      const request = https.get("https://api.github.com/repos/Moore0421/LxImmersivePlayer/releases/latest", {
+        headers: {
+          "User-Agent": "LxImmersivePlayer",
+          "Accept": "application/vnd.github+json"
+        }
+      }, (response) => {
+        const chunks = [];
+        response.on("data", (chunk) => chunks.push(chunk));
+        response.on("end", () => {
+          const text = Buffer.concat(chunks).toString("utf8");
+          if (response.statusCode >= 200 && response.statusCode < 300) {
+            try { resolve(JSON.parse(text)); } catch (error) { reject(new Error("更新信息解析失败")); }
+          } else {
+            reject(new Error("检查更新失败（HTTP " + response.statusCode + "）"));
+          }
+        });
+      });
+      request.on("error", reject);
+      request.setTimeout(15000, () => request.destroy(new Error("检查更新超时")));
+    });
+  }
+
+  ipcMain.handle("app:check-update", async () => {
+    const current = app.getVersion();
+    if (updateCache && Date.now() - updateCacheAt < 10 * 60 * 1000) {
+      return { ...updateCache, currentVersion: current };
+    }
+    const release = await fetchLatestRelease();
+    const latest = String(release.tag_name || release.name || "").replace(/^v/i, "");
+    const assets = Array.isArray(release.assets) ? release.assets : [];
+    const preferred = assets.find((asset) => /\.exe$/i.test(asset.name)) || assets[0];
+    const info = {
+      currentVersion: current,
+      latestVersion: latest,
+      hasUpdate: latest ? compareVersions(latest, current) > 0 : false,
+      name: String(release.name || ""),
+      body: String(release.body || ""),
+      htmlUrl: String(release.html_url || ""),
+      downloadUrl: preferred ? String(preferred.browser_download_url || "") : "",
+      publishedAt: String(release.published_at || "")
+    };
+    updateCache = info;
+    updateCacheAt = Date.now();
+    return info;
+  });
 
   ipcMain.on("tray:status", (event, payload) => {
     if (!mainWindow || event.sender !== mainWindow.webContents) return;

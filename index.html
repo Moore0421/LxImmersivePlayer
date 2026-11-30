@@ -7852,6 +7852,278 @@
       color: #ffb4b4;
     }
 
+    /* ---------------- 播放增强 / 更新 / 详情弹窗 ---------------- */
+    .option-note {
+      margin: 8px 2px 4px;
+      font-size: 10.5px;
+      line-height: 1.6;
+      color: var(--text-faint);
+    }
+
+    .song-artist.is-link,
+    .song-album.is-link {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, .18);
+      text-underline-offset: 3px;
+      transition: color .2s ease, text-decoration-color .2s ease;
+    }
+
+    .song-artist.is-link:hover,
+    .song-album.is-link:hover {
+      color: rgb(var(--accent-rgb));
+      text-decoration-color: rgba(var(--accent-rgb), .5);
+    }
+
+    .info-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 94;
+      background: rgba(3, 3, 8, .62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity .24s ease;
+    }
+
+    .info-backdrop.show {
+      opacity: 1;
+    }
+
+    .info-panel {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 95;
+      width: min(760px, calc(100vw - 40px));
+      height: min(680px, calc(100vh - 60px));
+      display: flex;
+      flex-direction: column;
+      padding: 22px 22px 16px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: linear-gradient(160deg, rgba(28, 28, 40, .97), rgba(10, 10, 16, .98));
+      box-shadow: 0 36px 100px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .1);
+      transform: translate(-50%, -47%) scale(.96);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .24s ease, visibility .34s;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .info-panel.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .info-head {
+      flex: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-kind {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--accent-rgb), .35);
+      background: rgba(var(--accent-rgb), .12);
+      color: rgb(var(--accent-rgb));
+      font-size: 9.5px;
+      letter-spacing: .14em;
+    }
+
+    .info-head h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .info-head p {
+      margin: 5px 0 0;
+      color: var(--text-faint);
+      font-size: 11px;
+    }
+
+    .info-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+    }
+
+    .info-head-actions .mini-btn {
+      height: 32px;
+      padding: 0 13px;
+    }
+
+    .info-close {
+      position: static;
+      flex: none;
+    }
+
+    .info-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      margin-top: 12px;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, .18) transparent;
+    }
+
+    .info-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .info-scroll::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .16);
+    }
+
+    .info-empty {
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--text-faint);
+      font-size: 11.5px;
+      line-height: 1.8;
+    }
+
+    .info-group-label {
+      margin: 10px 2px 8px;
+      color: var(--text-faint);
+      font-size: 9.5px;
+      letter-spacing: .16em;
+    }
+
+    .update-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      background: rgba(3, 3, 8, .64);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity .24s ease;
+    }
+
+    .update-backdrop.show {
+      opacity: 1;
+    }
+
+    .update-panel {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 97;
+      width: min(520px, calc(100vw - 40px));
+      max-height: min(620px, calc(100vh - 60px));
+      display: flex;
+      flex-direction: column;
+      padding: 26px 26px 20px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: linear-gradient(160deg, rgba(28, 28, 40, .98), rgba(10, 10, 16, .99));
+      box-shadow: 0 36px 100px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .1);
+      transform: translate(-50%, -47%) scale(.96);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .24s ease, visibility .34s;
+    }
+
+    .update-panel.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .update-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .update-badge {
+      flex: none;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgb(var(--accent-rgb)), rgb(var(--accent-2-rgb)));
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      box-shadow: 0 12px 30px rgba(var(--accent-rgb), .3);
+    }
+
+    .update-head h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .update-version {
+      margin: 5px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-faint);
+    }
+
+    .update-version b {
+      color: rgb(var(--accent-rgb));
+      font-size: 13px;
+    }
+
+    .update-version em {
+      font-style: normal;
+      color: var(--text-dim);
+    }
+
+    .update-notes {
+      flex: 1;
+      min-height: 90px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .035);
+      color: var(--text-dim);
+      font-size: 11.5px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      scrollbar-width: thin;
+    }
+
+    .update-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .update-actions .about-link {
+      flex: 1;
+      height: 40px;
+    }
+
+    .update-tip {
+      margin: 12px 0 0;
+      color: var(--text-faint);
+      font-size: 10px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
     @media (prefers-reduced-motion: reduce) {
 
       .disc,
@@ -7872,6 +8144,396 @@
       * {
         scroll-behavior: auto !important;
       }
+    }
+
+    /* ---------------- 浅色主题 ---------------- */
+    body.theme-light {
+      --text: #1c1c24;
+      --text-dim: rgba(28, 28, 36, .66);
+      --text-faint: rgba(28, 28, 36, .44);
+      --border: rgba(20, 20, 30, .12);
+      --glass: rgba(255, 255, 255, .55);
+      --glass-strong: rgba(255, 255, 255, .8);
+      background: #f2f0f6;
+      color-scheme: light;
+    }
+
+    html:has(body.theme-light) {
+      background: #f2f0f6;
+    }
+
+    body.theme-light .bg {
+      background:
+        radial-gradient(1100px 760px at 18% -5%, rgba(var(--accent-2-rgb), .12), transparent 62%),
+        radial-gradient(950px 720px at 92% 105%, rgba(var(--accent-rgb), .1), transparent 62%),
+        #f2f0f6;
+    }
+
+    body.theme-light .bg-cover {
+      filter: blur(var(--cover-blur, 120px)) saturate(120%) brightness(1.25);
+      opacity: .12;
+    }
+
+    body.theme-light .bg-cover.show {
+      opacity: .2;
+    }
+
+    body.theme-light .bg-vignette {
+      background:
+        radial-gradient(ellipse at 50% 46%, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .3) 66%, rgba(240, 238, 246, .55) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, .45), transparent 30%, transparent 70%, rgba(240, 238, 246, .5));
+    }
+
+    body.theme-light .grain {
+      opacity: .02;
+    }
+
+    body.theme-light .song-album {
+      color: rgba(28, 28, 36, .55);
+    }
+
+    body.theme-light .song-title {
+      text-shadow: 0 3px 30px rgba(255, 255, 255, .6);
+    }
+
+    body.theme-light .fb-line {
+      color: rgba(28, 28, 36, .26);
+    }
+
+    body.theme-light .fb-line:hover {
+      color: rgba(28, 28, 36, .58);
+    }
+
+    body.theme-light .fb-line.active {
+      color: #15151c;
+      text-shadow: 0 0 30px rgba(var(--accent-rgb), .35);
+    }
+
+    body.theme-light .fb-trans,
+    body.theme-light .fb-roman {
+      color: rgba(28, 28, 36, .4);
+    }
+
+    body.theme-light .lyrics-empty p {
+      color: var(--text-dim);
+    }
+
+    body.theme-light .lyrics-empty small {
+      color: var(--text-faint);
+    }
+
+    body.theme-light .panel-title {
+      color: var(--text);
+    }
+
+    body.theme-light .panel-foot {
+      color: var(--text-faint);
+    }
+
+    body.theme-light .vol-btn {
+      border-color: rgba(20, 20, 30, .1);
+      color: rgba(28, 28, 36, .7);
+    }
+
+    body.theme-light .fb-line.active .fb-trans,
+    body.theme-light .fb-line.active .fb-roman {
+      color: rgba(28, 28, 36, .66);
+    }
+
+    body.theme-light .amll-mount {
+      --amll-lp-color: #1d1d26;
+      --amll-lp-hover-bg-color: rgba(0, 0, 0, .05);
+    }
+
+    body.theme-light .lyrics-panel,
+    body.theme-light .theme-panel,
+    body.theme-light .queue-panel,
+    body.theme-light .online-panel,
+    body.theme-light .about-panel,
+    body.theme-light .fx-panel,
+    body.theme-light .info-panel,
+    body.theme-light .update-panel {
+      background: linear-gradient(165deg, rgba(255, 255, 255, .94), rgba(247, 246, 251, .94));
+      border-color: rgba(20, 20, 30, .1);
+      box-shadow: 0 30px 90px rgba(38, 28, 68, .18), inset 0 1px 0 rgba(255, 255, 255, .9);
+    }
+
+    body.theme-light .theme-panel {
+      background: linear-gradient(165deg, rgba(255, 255, 255, .94), rgba(247, 246, 251, .92));
+    }
+
+    body.theme-light .theme-handle,
+    body.theme-light .icon-btn,
+    body.theme-light .win-ctrl,
+    body.theme-light .conn-pill,
+    body.theme-light .round-btn,
+    body.theme-light .vol-btn,
+    body.theme-light .vol-popover,
+    body.theme-light .chip,
+    body.theme-light .quality-chip,
+    body.theme-light .segmented,
+    body.theme-light .segmented button,
+    body.theme-light .mini-btn,
+    body.theme-light .lyric-source-btn,
+    body.theme-light .lyric-offset button,
+    body.theme-light .online-tab,
+    body.theme-light .online-source-btn,
+    body.theme-light .online-ghost,
+    body.theme-light .online-close,
+    body.theme-light .about-close,
+    body.theme-light .fx-close,
+    body.theme-light .theme-close {
+      background: rgba(255, 255, 255, .72);
+      border-color: rgba(20, 20, 30, .1);
+      color: rgba(28, 28, 36, .72);
+    }
+
+    body.theme-light .about-link {
+      background: rgba(20, 20, 30, .035);
+      border-color: rgba(20, 20, 30, .1);
+      color: rgba(28, 28, 36, .8);
+    }
+
+    body.theme-light .about-link:hover {
+      background: rgba(20, 20, 30, .07);
+      color: #111118;
+    }
+
+    body.theme-light .about-link.primary {
+      background: rgba(var(--accent-rgb), .12);
+      border-color: rgba(var(--accent-rgb), .4);
+      color: rgb(var(--accent-rgb));
+    }
+
+    body.theme-light .online-result-action,
+    body.theme-light .online-play-all {
+      border-color: rgba(var(--accent-rgb), .35);
+      background: rgba(var(--accent-rgb), .1);
+      color: rgb(var(--accent-rgb));
+    }
+
+    body.theme-light .online-result-action:hover,
+    body.theme-light .online-play-all:hover {
+      background: rgba(var(--accent-rgb), .2);
+    }
+
+    body.theme-light .icon-btn:hover,
+    body.theme-light .win-ctrl:hover,
+    body.theme-light .round-btn:hover,
+    body.theme-light .quality-chip:hover,
+    body.theme-light .mini-btn:hover,
+    body.theme-light .online-tab:hover,
+    body.theme-light .online-source-btn:hover,
+    body.theme-light .online-ghost:hover {
+      background: rgba(255, 255, 255, .95);
+      color: #101018;
+    }
+
+    body.theme-light .win-close:hover {
+      background: #e81123;
+      border-color: #e81123;
+      color: #fff;
+    }
+
+    body.theme-light .theme-handle {
+      box-shadow: 0 10px 30px rgba(40, 30, 70, .12);
+    }
+
+    body.theme-light .theme-panel-head,
+    body.theme-light .theme-panel-foot,
+    body.theme-light .panel-head,
+    body.theme-light .panel-foot,
+    body.theme-light .queue-head,
+    body.theme-light .queue-foot,
+    body.theme-light .online-head,
+    body.theme-light .online-tabs,
+    body.theme-light .online-foot,
+    body.theme-light .info-head {
+      border-color: rgba(20, 20, 30, .08);
+    }
+
+    body.theme-light .theme-section {
+      border-color: rgba(20, 20, 30, .07);
+    }
+
+    body.theme-light .section-label,
+    body.theme-light .option-text span,
+    body.theme-light .range-head span,
+    body.theme-light .online-title p,
+    body.theme-light .brand-sub,
+    body.theme-light .status-line {
+      color: var(--text-dim);
+    }
+
+    body.theme-light .option-text small,
+    body.theme-light .range-head small,
+    body.theme-light .section-label small,
+    body.theme-light .online-tab-note,
+    body.theme-light .credit-line,
+    body.theme-light .theme-panel-foot {
+      color: var(--text-faint);
+    }
+
+    body.theme-light .switch {
+      background: rgba(20, 20, 30, .16);
+    }
+
+    body.theme-light .switch.is-on {
+      background: rgba(var(--accent-rgb), .55);
+    }
+
+    body.theme-light .switch span {
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(20, 20, 30, .2);
+    }
+
+    body.theme-light .seek-track,
+    body.theme-light .online-preview-progress {
+      background: rgba(20, 20, 30, .12);
+    }
+
+    body.theme-light .online-select,
+    body.theme-light .online-search-box,
+    body.theme-light .online-result,
+    body.theme-light .online-media-card,
+    body.theme-light .online-ext-card,
+    body.theme-light .online-detail-bar,
+    body.theme-light .online-preview,
+    body.theme-light .online-source-switch,
+    body.theme-light .custom-theme,
+    body.theme-light .desktop-lyrics-options {
+      background: rgba(20, 20, 30, .028);
+      border-color: rgba(20, 20, 30, .09);
+    }
+
+    body.theme-light .online-search-box:focus-within {
+      background: rgba(255, 255, 255, .9);
+      border-color: rgba(var(--accent-rgb), .45);
+    }
+
+    body.theme-light .online-search-box input {
+      color: var(--text);
+    }
+
+    body.theme-light .online-result:hover,
+    body.theme-light .online-media-card:hover {
+      background: rgba(20, 20, 30, .055);
+      border-color: rgba(20, 20, 30, .12);
+    }
+
+    body.theme-light .online-result-name,
+    body.theme-light .online-media-name,
+    body.theme-light .online-preview-title,
+    body.theme-light .online-detail-name,
+    body.theme-light .online-ext-name,
+    body.theme-light .online-subhead,
+    body.theme-light .info-head h2 {
+      color: var(--text);
+    }
+
+    body.theme-light .online-result-sub,
+    body.theme-light .online-media-meta,
+    body.theme-light .online-preview-sub,
+    body.theme-light .online-detail-meta,
+    body.theme-light .online-ext-desc,
+    body.theme-light .online-hint {
+      color: var(--text-dim);
+    }
+
+    body.theme-light .online-panel::before,
+    body.theme-light .online-panel::after {
+      opacity: .6;
+    }
+
+    body.theme-light .about-meta,
+    body.theme-light .about-desc,
+    body.theme-light .update-notes,
+    body.theme-light .fx-foot,
+    body.theme-light .fx-label,
+    body.theme-light .fx-range-head {
+      color: var(--text-dim);
+      border-color: rgba(20, 20, 30, .08);
+    }
+
+    body.theme-light .update-notes {
+      background: rgba(20, 20, 30, .03);
+    }
+
+    body.theme-light .info-scroll::-webkit-scrollbar-thumb,
+    body.theme-light .online-scroll::-webkit-scrollbar-thumb,
+    body.theme-light .theme-scroll::-webkit-scrollbar-thumb {
+      background: rgba(20, 20, 30, .18);
+    }
+
+    body.theme-light .toast {
+      background: rgba(255, 255, 255, .95);
+      color: #1b1b23;
+      border-color: rgba(20, 20, 30, .1);
+      box-shadow: 0 18px 50px rgba(40, 30, 70, .18);
+    }
+
+    body.theme-light .layout-card .stage {
+      background:
+        radial-gradient(60% 60% at 18% 0%, rgba(var(--accent-rgb), .12), transparent 60%),
+        linear-gradient(160deg, rgba(255, 255, 255, .9), rgba(246, 245, 251, .92));
+      border-color: rgba(20, 20, 30, .09);
+      box-shadow: 0 30px 80px rgba(40, 30, 70, .16), inset 0 1px 0 #fff;
+    }
+
+    body.theme-light .card-retro .stage,
+    body.theme-light .card-minimal .stage,
+    body.theme-light .card-electronic .stage {
+      background: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(246, 245, 251, .94));
+    }
+
+    body.theme-light .card-skins .card-skin,
+    body.theme-light .theme-card,
+    body.theme-light .layout-option {
+      background: rgba(255, 255, 255, .68);
+      border-color: rgba(20, 20, 30, .09);
+      color: var(--text-dim);
+    }
+
+    body.theme-light .layout-option.active,
+    body.theme-light .theme-card.active,
+    body.theme-light .card-skin.active {
+      border-color: rgba(var(--accent-rgb), .5);
+      background: rgba(var(--accent-rgb), .1);
+      color: rgb(var(--accent-rgb));
+    }
+
+    body.theme-light .vol-slider {
+      accent-color: rgb(var(--accent-rgb));
+    }
+
+    body.theme-light .theme-panel::before,
+    body.theme-light .theme-panel::after {
+      opacity: .35;
+    }
+
+    body.theme-light .disc {
+      box-shadow:
+        0 30px 70px rgba(40, 30, 70, .28),
+        0 8px 20px rgba(40, 30, 70, .16),
+        inset 0 0 0 1px rgba(0, 0, 0, .35),
+        inset 0 0 70px rgba(0, 0, 0, .8);
+    }
+
+    body.theme-light .disc-halo {
+      opacity: .4;
+    }
+
+    body.theme-light.playing .disc-halo {
+      opacity: .6;
+    }
+
+    body.theme-light .theme-backdrop,
+    body.theme-light .online-backdrop,
+    body.theme-light .about-backdrop,
+    body.theme-light .fx-backdrop,
+    body.theme-light .info-backdrop,
+    body.theme-light .update-backdrop {
+      background: rgba(240, 238, 246, .55);
     }
   </style>
 </head>
@@ -7943,12 +8605,6 @@
       <button class="icon-btn" id="fxBtn" type="button" title="音效" aria-label="音效">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M5 19V10M9.5 19V5M14 19v-6M18.5 19V7" />
-        </svg>
-      </button>
-      <button class="icon-btn active" id="spectrumTopBtn" type="button" title="频谱可视化（已开启）"
-        aria-label="频谱可视化" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <path d="M4 19v-5M8 19V8M12 19v-7M16 19V5M20 19v-4" />
         </svg>
       </button>
       <button class="icon-btn" id="fsBtn" type="button" title="全屏" aria-label="全屏">
@@ -8300,6 +8956,17 @@
           <button class="quality-chip" type="button" data-rate="2">2x</button>
         </div>
         <div class="option-row">
+          <div class="option-text"><span>交叉淡入淡出</span><small id="crossfadeStatus">已关闭</small></div>
+          <button class="switch" id="crossfadeToggle" type="button" role="switch" aria-checked="false"
+            aria-label="交叉淡入淡出"><span></span></button>
+        </div>
+        <div class="range-row" id="crossfadeRow" hidden>
+          <div class="range-head"><span>淡入淡出时间</span><small id="crossfadeLabel">4 秒</small></div>
+          <input class="theme-range" id="crossfadeSeconds" type="range" min="1" max="12" step="1" value="4"
+            aria-label="淡入淡出时间">
+        </div>
+        <div class="option-note">无缝播放：本曲结束前 30 秒自动预解析下一首，切歌无需等待。</div>
+        <div class="option-row">
           <div class="option-text"><span>睡眠定时</span><small id="sleepStatus">未启用</small></div>
         </div>
         <div class="quality-group" id="sleepGroup">
@@ -8375,6 +9042,14 @@
       <section class="theme-section">
         <div class="section-label"><span>视觉选项</span><small>OPTIONS</small></div>
         <div class="option-row">
+          <div class="option-text"><span>外观模式</span><small>深色 / 浅色 / 跟随系统</small></div>
+        </div>
+        <div class="segmented" id="colorModeGroup">
+          <button type="button" data-color-mode="dark">深色</button>
+          <button type="button" data-color-mode="light">浅色</button>
+          <button type="button" data-color-mode="system" class="active">跟随系统</button>
+        </div>
+        <div class="option-row">
           <div class="option-text"><span>极光背景</span><small>流动的极光光晕</small></div>
           <button class="switch" id="optAurora" type="button" role="switch" aria-checked="true"
             aria-label="极光背景"><span></span></button>
@@ -8427,6 +9102,19 @@
           <div class="option-text"><span>胶片颗粒</span><small>轻微噪点质感</small></div>
           <button class="switch" id="optGrain" type="button" role="switch" aria-checked="true"
             aria-label="胶片颗粒"><span></span></button>
+        </div>
+      </section>
+
+      <section class="theme-section">
+        <div class="section-label"><span>更新</span><small>UPDATE</small></div>
+        <div class="option-row">
+          <div class="option-text"><span>启动时自动检查更新</span><small id="updateStatus">启动后自动检查</small></div>
+          <button class="switch is-on" id="autoUpdateToggle" type="button" role="switch" aria-checked="true"
+            aria-label="启动时自动检查更新"><span></span></button>
+        </div>
+        <div class="option-row">
+          <div class="option-text"><span>当前版本</span><small id="currentVersionLabel">v1.3.4</small></div>
+          <button class="mini-btn" id="checkUpdateBtn" type="button">检查更新</button>
         </div>
       </section>
 
@@ -8629,7 +9317,7 @@
         </svg>
       </div>
       <h2 id="aboutTitle">洛雪沉浸播放器</h2>
-      <p class="about-version" id="aboutVersion">v1.3.3</p>
+      <p class="about-version" id="aboutVersion">v1.3.4</p>
       <p class="about-desc">围绕 LX 音源与 Any Listen 扩展打造的沉浸式音乐播放器。</p>
     </div>
     <div class="about-actions">
@@ -8655,6 +9343,50 @@
       <p>歌词渲染 <b>AMLL</b> · 封面取色 <b>Color Thief</b> · 图标风格参考 <b>Lucide</b></p>
       <p>本项目不是洛雪音乐官方项目，不包含音乐内容或音源。请支持正版音乐。</p>
     </div>
+  </section>
+
+  <div class="update-backdrop" id="updateBackdrop" hidden></div>
+  <section class="update-panel" id="updatePanel" role="dialog" aria-modal="true" aria-labelledby="updateTitle"
+    aria-hidden="true">
+    <button class="about-close" id="updateClose" type="button" aria-label="关闭更新提示">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+    <div class="update-head">
+      <span class="update-badge">NEW</span>
+      <div>
+        <h2 id="updateTitle">发现新版本</h2>
+        <p class="update-version"><b id="updateLatest">v1.3.5</b><span>当前 <em id="updateCurrent">v1.3.4</em></span></p>
+      </div>
+    </div>
+    <div class="update-notes" id="updateNotes"></div>
+    <div class="update-actions">
+      <button class="about-link primary" id="updateDownload" type="button">下载更新</button>
+      <button class="about-link" id="updateRelease" type="button">查看发布页</button>
+    </div>
+    <p class="update-tip">下载后请先退出正在运行的旧版本，再运行新版本。</p>
+  </section>
+
+  <div class="info-backdrop" id="infoBackdrop" hidden></div>
+  <section class="info-panel" id="infoPanel" role="dialog" aria-modal="true" aria-labelledby="infoTitle"
+    aria-hidden="true">
+    <header class="info-head">
+      <div class="info-head-text">
+        <span class="info-kind" id="infoKind">歌手</span>
+        <h2 id="infoTitle">歌手</h2>
+        <p id="infoSub">正在聚合各平台歌曲…</p>
+      </div>
+      <div class="info-head-actions">
+        <button class="mini-btn" id="infoPlayAll" type="button">播放全部</button>
+        <button class="about-close info-close" id="infoClose" type="button" aria-label="关闭详情">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div class="info-scroll" id="infoResults"></div>
   </section>
 
   <div class="fx-backdrop" id="fxBackdrop" hidden></div>
@@ -8813,6 +9545,32 @@
         rateGroup: $("rateGroup"),
         sleepGroup: $("sleepGroup"),
         sleepStatus: $("sleepStatus"),
+        crossfadeToggle: $("crossfadeToggle"),
+        crossfadeRow: $("crossfadeRow"),
+        crossfadeLabel: $("crossfadeLabel"),
+        crossfadeStatus: $("crossfadeStatus"),
+        crossfadeSeconds: $("crossfadeSeconds"),
+        colorModeGroup: $("colorModeGroup"),
+        autoUpdateToggle: $("autoUpdateToggle"),
+        updateStatus: $("updateStatus"),
+        currentVersionLabel: $("currentVersionLabel"),
+        checkUpdateBtn: $("checkUpdateBtn"),
+        updateBackdrop: $("updateBackdrop"),
+        updatePanel: $("updatePanel"),
+        updateClose: $("updateClose"),
+        updateLatest: $("updateLatest"),
+        updateCurrent: $("updateCurrent"),
+        updateNotes: $("updateNotes"),
+        updateDownload: $("updateDownload"),
+        updateRelease: $("updateRelease"),
+        infoBackdrop: $("infoBackdrop"),
+        infoPanel: $("infoPanel"),
+        infoClose: $("infoClose"),
+        infoKind: $("infoKind"),
+        infoTitle: $("infoTitle"),
+        infoSub: $("infoSub"),
+        infoPlayAll: $("infoPlayAll"),
+        infoResults: $("infoResults"),
         lyricOffsetMinus: $("lyricOffsetMinus"),
         lyricOffsetPlus: $("lyricOffsetPlus"),
         lyricOffsetValue: $("lyricOffsetValue"),
@@ -9030,6 +9788,23 @@
         })(),
         lyricSourceRotation: 0,
         sleepTimer: { mode: "off", endAt: 0, stopAfterTrack: false, minutes: 0 },
+        crossfade: (() => {
+          const defaults = { enabled: false, seconds: 4 };
+          try {
+            const saved = JSON.parse(store.get("lx-player-crossfade") || "{}");
+            if (saved && typeof saved === "object") {
+              defaults.enabled = !!saved.enabled;
+              const seconds = Number(saved.seconds);
+              if (Number.isFinite(seconds)) defaults.seconds = Math.min(12, Math.max(1, Math.round(seconds)));
+            }
+          } catch (_) { }
+          return defaults;
+        })(),
+        colorMode: (() => {
+          const value = store.get("lx-player-color-mode") || "system";
+          return ["dark", "light", "system"].includes(value) ? value : "system";
+        })(),
+        autoUpdate: store.get("lx-player-auto-update") !== "0",
         picUrl: "",
         collect: false,
         volume: (() => {
@@ -9897,6 +10672,12 @@
           el.title.textContent = state.name;
           el.artist.textContent = state.singer || "未知艺术家";
           el.album.textContent = state.albumName || "";
+          const hasArtist = !!String(state.singer || "").trim();
+          const hasAlbum = !!(state.albumName || state.localTrack?.meta?.albumName);
+          el.artist.classList.toggle("is-link", hasArtist);
+          el.album.classList.toggle("is-link", hasAlbum);
+          el.artist.title = hasArtist ? "查看歌手歌曲" : "";
+          el.album.title = hasAlbum ? "查看专辑歌曲" : "";
           el.eyebrow.textContent =
             state.status === "playing" ? "正在播放" :
               state.status === "paused" ? "已暂停" :
@@ -9916,6 +10697,10 @@
             el.eyebrow.textContent = state.connected ? "等待播放" : "在线音乐";
           }
           el.album.textContent = "";
+          el.artist.classList.remove("is-link");
+          el.album.classList.remove("is-link");
+          el.artist.title = "";
+          el.album.title = "";
           document.title = "洛雪音乐 · 沉浸播放器";
         }
 
@@ -10409,6 +11194,39 @@
         }
       }
 
+      const colorSchemeQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+
+      function systemPrefersLight() {
+        return !!(colorSchemeQuery && colorSchemeQuery.matches);
+      }
+
+      function applyColorMode() {
+        const light = state.colorMode === "light" || (state.colorMode === "system" && systemPrefersLight());
+        document.body.classList.toggle("theme-light", light);
+        document.documentElement.style.colorScheme = light ? "light" : "dark";
+        for (const button of el.colorModeGroup?.querySelectorAll("button[data-color-mode]") || []) {
+          const active = button.dataset.colorMode === state.colorMode;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+      }
+
+      function setColorMode(mode) {
+        if (!["dark", "light", "system"].includes(mode)) return;
+        state.colorMode = mode;
+        store.set("lx-player-color-mode", mode);
+        applyColorMode();
+        toast(mode === "light" ? "已切换浅色主题" : mode === "dark" ? "已切换深色主题" : "外观已跟随系统", { duration: 1600 });
+      }
+
+      if (colorSchemeQuery) {
+        const onSchemeChange = () => {
+          if (state.colorMode === "system") applyColorMode();
+        };
+        if (typeof colorSchemeQuery.addEventListener === "function") colorSchemeQuery.addEventListener("change", onSchemeChange);
+        else if (typeof colorSchemeQuery.addListener === "function") colorSchemeQuery.addListener(onSchemeChange);
+      }
+
       function toggleVisual(key) {
         state.visual[key] = !state.visual[key];
         persistVisual();
@@ -10476,7 +11294,289 @@
         try {
           const version = await window.desktopApp.version();
           if (version && el.aboutVersion) el.aboutVersion.textContent = "v" + version;
+          if (version && el.currentVersionLabel) el.currentVersionLabel.textContent = "v" + version;
+          if (version) currentVersionValue = version;
         } catch (_) { }
+      }
+
+      let updateInfo = null;
+      let updateBackdropTimer = null;
+      let currentVersionValue = "";
+
+      function syncAutoUpdateUi() {
+        if (el.autoUpdateToggle) {
+          el.autoUpdateToggle.classList.toggle("is-on", !!state.autoUpdate);
+          el.autoUpdateToggle.setAttribute("aria-checked", state.autoUpdate ? "true" : "false");
+        }
+        if (el.updateStatus) {
+          el.updateStatus.textContent = state.autoUpdate ? "已开启 · 启动时检查" : "已关闭";
+        }
+      }
+
+      function setAutoUpdateEnabled(enabled) {
+        state.autoUpdate = !!enabled;
+        store.set("lx-player-auto-update", state.autoUpdate ? "1" : "0");
+        syncAutoUpdateUi();
+        toast(state.autoUpdate ? "已开启启动时检查更新" : "已关闭自动检查更新", { duration: 1600 });
+      }
+
+      function openUpdatePanel(info) {
+        if (!info || !el.updatePanel || !el.updateBackdrop) return;
+        updateInfo = info;
+        closeThemePanel();
+        closeAbout();
+        closeFxPanel();
+        closeInfoPanel();
+        if (onlineState.open) closeOnlinePanel();
+        clearTimeout(updateBackdropTimer);
+        el.updateLatest.textContent = "v" + (info.latestVersion || "");
+        el.updateCurrent.textContent = "v" + (info.currentVersion || currentVersionValue || "");
+        el.updateNotes.textContent = (info.body || "").trim() || "该版本暂未提供更新说明。";
+        el.updateDownload.disabled = !(info.downloadUrl || info.htmlUrl);
+        el.updateBackdrop.hidden = false;
+        void el.updateBackdrop.offsetWidth;
+        el.updateBackdrop.classList.add("show");
+        el.updatePanel.classList.add("open");
+        el.updatePanel.setAttribute("aria-hidden", "false");
+        setTimeout(() => {
+          try { el.updateClose.focus({ preventScroll: true }); } catch (_) { }
+        }, 140);
+      }
+
+      function closeUpdatePanel() {
+        if (!el.updatePanel || !el.updatePanel.classList.contains("open")) return;
+        el.updatePanel.classList.remove("open");
+        el.updatePanel.setAttribute("aria-hidden", "true");
+        el.updateBackdrop.classList.remove("show");
+        clearTimeout(updateBackdropTimer);
+        updateBackdropTimer = setTimeout(() => {
+          el.updateBackdrop.hidden = true;
+        }, 320);
+      }
+
+      async function checkForUpdates(manual) {
+        if (!window.desktopApp?.checkUpdate) {
+          if (manual) toast("当前环境不支持检查更新");
+          return;
+        }
+        if (manual) {
+          if (el.checkUpdateBtn) el.checkUpdateBtn.disabled = true;
+          if (el.updateStatus) el.updateStatus.textContent = "正在检查更新…";
+        }
+        try {
+          const info = await window.desktopApp.checkUpdate();
+          updateInfo = info;
+          if (info?.currentVersion) {
+            currentVersionValue = info.currentVersion;
+            if (el.currentVersionLabel) el.currentVersionLabel.textContent = "v" + info.currentVersion;
+          }
+          if (info?.hasUpdate) {
+            openUpdatePanel(info);
+            if (manual) toast(`发现新版本 v${info.latestVersion}`, { duration: 2000 });
+          } else if (manual) {
+            toast(`已是最新版本${currentVersionValue ? " v" + currentVersionValue : ""}`, { duration: 2000 });
+          }
+        } catch (error) {
+          if (manual) toast("检查更新失败：" + (error?.message || error), { duration: 3000 });
+        } finally {
+          if (manual && el.checkUpdateBtn) el.checkUpdateBtn.disabled = false;
+          syncAutoUpdateUi();
+        }
+      }
+
+      /* ---------- 歌手 / 专辑聚合 ---------- */
+      const infoState = { kind: "artist", title: "", items: [], token: 0 };
+      let infoBackdropTimer = null;
+
+      function closeInfoPanel() {
+        if (!el.infoPanel || !el.infoPanel.classList.contains("open")) return;
+        el.infoPanel.classList.remove("open");
+        el.infoPanel.setAttribute("aria-hidden", "true");
+        el.infoBackdrop.classList.remove("show");
+        clearTimeout(infoBackdropTimer);
+        infoBackdropTimer = setTimeout(() => {
+          el.infoBackdrop.hidden = true;
+        }, 320);
+      }
+
+      function openArtistInfo() {
+        const title = String(state.singer || "").trim();
+        if (!title) return;
+        openInfoPanel("artist", title);
+      }
+
+      function openAlbumInfo() {
+        const title = String(state.albumName || state.localTrack?.meta?.albumName || "").trim();
+        if (!title) return;
+        openInfoPanel("album", title);
+      }
+
+      function openInfoPanel(kind, title) {
+        if (!el.infoPanel || !el.infoBackdrop) return;
+        closeThemePanel();
+        closeAbout();
+        closeFxPanel();
+        closeUpdatePanel();
+        if (onlineState.open) closeOnlinePanel();
+        infoState.kind = kind;
+        infoState.title = title;
+        infoState.items = [];
+        const token = ++infoState.token;
+        el.infoKind.textContent = kind === "artist" ? "歌手" : "专辑";
+        el.infoTitle.textContent = title;
+        el.infoSub.textContent = "正在聚合各平台歌曲…";
+        el.infoResults.innerHTML = '<div class="info-empty">正在搜索各平台，请稍候…</div>';
+        el.infoPlayAll.disabled = true;
+        clearTimeout(infoBackdropTimer);
+        el.infoBackdrop.hidden = false;
+        void el.infoBackdrop.offsetWidth;
+        el.infoBackdrop.classList.add("show");
+        el.infoPanel.classList.add("open");
+        el.infoPanel.setAttribute("aria-hidden", "false");
+        void loadInfoResults(kind, title, token);
+      }
+
+      function infoPlatformName(id) {
+        return onlineSourceName(id) || id || "未知平台";
+      }
+
+      async function loadInfoResults(kind, title, token) {
+        if (!window.desktopExtensions) {
+          if (token === infoState.token) {
+            el.infoSub.textContent = "需要桌面版扩展宿主";
+            el.infoResults.innerHTML = '<div class="info-empty">在线音乐需要扩展宿主，请在桌面版中使用。</div>';
+          }
+          return;
+        }
+        let platforms = (onlineState.sources || [])
+          .filter((source) => Array.isArray(source.actions) && source.actions.includes("musicSearch"))
+          .map((source) => source.id);
+        if (!platforms.length) {
+          try {
+            const sources = await window.desktopExtensions.sources();
+            onlineState.sources = Array.isArray(sources) ? sources : [];
+            platforms = onlineState.sources
+              .filter((source) => Array.isArray(source.actions) && source.actions.includes("musicSearch"))
+              .map((source) => source.id);
+          } catch (_) { }
+        }
+        if (token !== infoState.token) return;
+        if (!platforms.length) {
+          el.infoSub.textContent = "没有可用的搜索音源";
+          el.infoResults.innerHTML = '<div class="info-empty">请先安装 online-metadata 扩展，并在「音源」页导入并启用音源。</div>';
+          return;
+        }
+        const query = kind === "artist" ? title : `${title} ${state.singer || ""}`.trim();
+        el.infoSub.textContent = `正在聚合 ${platforms.length} 个平台 · ${query}`;
+        const settled = await Promise.allSettled(platforms.map((source) => Promise.race([
+          window.desktopExtensions.search({ source, name: query, page: 1, limit: 15 }),
+          delay(12000).then(() => ({ list: [] }))
+        ])));
+        if (token !== infoState.token) return;
+        const all = [];
+        const seen = new Set();
+        settled.forEach((result, index) => {
+          if (result.status !== "fulfilled" || !result.value) return;
+          const sourceId = platforms[index];
+          for (const entry of Array.isArray(result.value.list) ? result.value.list : []) {
+            if (!entry || !entry.name) continue;
+            const item = {
+              ...entry,
+              meta: { ...(entry.meta || {}), source: entry.meta?.source || sourceId }
+            };
+            const key = `${sourceId}|${item.id || item.name}|${item.singer || ""}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            all.push(item);
+          }
+        });
+        const normalize = (value) => String(value || "").replace(/[（(].*?[)）]/g, "").trim().toLowerCase();
+        const needle = normalize(title);
+        const matched = all.filter((item) => {
+          if (kind === "artist") {
+            const singer = normalize(item.singer);
+            return !!needle && (singer.includes(needle) || needle.includes(singer));
+          }
+          const album = normalize(item.meta?.albumName || item.albumName || "");
+          return !!needle && !!album && (album.includes(needle) || needle.includes(album));
+        });
+        const items = (matched.length >= 3 ? matched : all).slice(0, 80);
+        infoState.items = items;
+        renderInfoResults(items, platforms.length);
+      }
+
+      function renderInfoResults(items, platformCount) {
+        el.infoResults.textContent = "";
+        el.infoPlayAll.disabled = !items.length;
+        if (!items.length) {
+          el.infoSub.textContent = "没有找到相关歌曲";
+          el.infoResults.innerHTML = '<div class="info-empty">没有找到相关歌曲。可以尝试先播放该歌手 / 专辑中的其他歌曲。</div>';
+          return;
+        }
+        const platforms = new Set(items.map((item) => item.meta?.source || ""));
+        el.infoSub.textContent = `共 ${items.length} 首 · ${platforms.size || platformCount} 个平台`;
+        const label = document.createElement("div");
+        label.className = "info-group-label";
+        label.textContent = "AGGREGATED TRACKS";
+        el.infoResults.appendChild(label);
+        items.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "online-result";
+          row.style.cursor = "pointer";
+
+          const number = document.createElement("span");
+          number.className = "online-result-index";
+          number.textContent = String(index + 1).padStart(2, "0");
+
+          const coverUrl = item.pic || item.img || item.meta?.picUrl || "";
+          let cover;
+          if (coverUrl) {
+            cover = document.createElement("img");
+            cover.className = "online-cover";
+            cover.src = coverUrl;
+            cover.alt = "";
+            cover.referrerPolicy = "no-referrer";
+            cover.loading = "lazy";
+          } else {
+            cover = document.createElement("div");
+            cover.className = "online-cover empty";
+            cover.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V6.6l9-2v10" stroke-linecap="round"/><circle cx="6.7" cy="18" r="2.4" fill="currentColor"/><circle cx="15.7" cy="15.6" r="2.4" fill="currentColor"/></svg>';
+          }
+
+          const main = document.createElement("div");
+          main.className = "online-result-main";
+          const titleLine = document.createElement("div");
+          titleLine.className = "online-result-title";
+          const name = document.createElement("span");
+          name.className = "online-result-name";
+          name.textContent = item.name;
+          titleLine.appendChild(name);
+          const sub = document.createElement("div");
+          sub.className = "online-result-sub";
+          const parts = [infoPlatformName(item.meta?.source), item.singer];
+          const album = item.meta?.albumName || item.albumName;
+          if (album) parts.push(album);
+          sub.textContent = parts.filter(Boolean).join(" · ");
+          main.append(titleLine, sub);
+
+          const action = document.createElement("button");
+          action.type = "button";
+          action.className = "online-result-action";
+          action.textContent = "播放";
+
+          const play = () => {
+            const queue = infoState.items.slice();
+            closeInfoPanel();
+            void playOnlineTrack(item, index, queue);
+          };
+          action.addEventListener("click", (event) => {
+            event.stopPropagation();
+            play();
+          });
+          row.addEventListener("click", play);
+          row.append(number, cover, main, action);
+          el.infoResults.appendChild(row);
+        });
       }
 
       function openAbout() {
@@ -11947,6 +13047,8 @@
           try {
             if (audio.paused) {
               if (audio.ended) audio.currentTime = 0;
+              crossfadeFadingOut = false;
+              cancelVolumeFade(true);
               await audio.play();
               state.status = "playing";
             } else {
@@ -12149,6 +13251,186 @@
       }
 
       /* ============================================================
+         交叉淡入淡出 / 无缝播放
+         ============================================================ */
+      let fadeTimer = null;
+      let crossfadeFadingOut = false;
+      let prefetchState = { key: "", data: null, promise: null };
+
+      function baseVolume() {
+        return clamp((Number(state.volume) || 100) / 100, 0, 1);
+      }
+
+      function cancelVolumeFade(restore) {
+        if (fadeTimer) {
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+        }
+        if (restore && el.onlinePreviewAudio) {
+          el.onlinePreviewAudio.volume = baseVolume();
+        }
+      }
+
+      function fadeAudioTo(target, duration, onDone) {
+        const audio = el.onlinePreviewAudio;
+        if (!audio) return;
+        cancelVolumeFade(false);
+        const start = Number(audio.volume) || 0;
+        const end = clamp(Number(target) || 0, 0, 1);
+        const total = Math.max(0, Number(duration) || 0) * 1000;
+        if (!total || Math.abs(end - start) < 0.005) {
+          audio.volume = end;
+          if (onDone) onDone();
+          return;
+        }
+        const startedAt = performance.now();
+        fadeTimer = setInterval(() => {
+          const node = el.onlinePreviewAudio;
+          if (!node) {
+            clearInterval(fadeTimer);
+            fadeTimer = null;
+            return;
+          }
+          const progress = Math.min(1, (performance.now() - startedAt) / total);
+          const eased = progress * progress * (3 - 2 * progress);
+          node.volume = start + (end - start) * eased;
+          if (progress >= 1) {
+            clearInterval(fadeTimer);
+            fadeTimer = null;
+            if (onDone) onDone();
+          }
+        }, 30);
+      }
+
+      function startCrossfadeIn() {
+        const audio = el.onlinePreviewAudio;
+        if (!audio) return;
+        if (!state.crossfade.enabled) {
+          audio.volume = baseVolume();
+          return;
+        }
+        audio.volume = 0;
+        fadeAudioTo(baseVolume(), state.crossfade.seconds);
+      }
+
+      function maybeStartCrossfadeOut() {
+        if (!state.crossfade.enabled || !state.localMode) return;
+        const audio = el.onlinePreviewAudio;
+        if (!audio || audio.paused) return;
+        const duration = Number(audio.duration);
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        const remaining = duration - Number(audio.currentTime || 0);
+        if (remaining <= state.crossfade.seconds && remaining > 0.2) {
+          if (crossfadeFadingOut) return;
+          crossfadeFadingOut = true;
+          fadeAudioTo(0, remaining);
+        } else if (crossfadeFadingOut && remaining > state.crossfade.seconds + 1) {
+          crossfadeFadingOut = false;
+          cancelVolumeFade(true);
+        }
+      }
+
+      function updateCrossfadeUi() {
+        if (el.crossfadeToggle) {
+          el.crossfadeToggle.classList.toggle("is-on", !!state.crossfade.enabled);
+          el.crossfadeToggle.setAttribute("aria-checked", state.crossfade.enabled ? "true" : "false");
+        }
+        if (el.crossfadeRow) el.crossfadeRow.hidden = !state.crossfade.enabled;
+        if (el.crossfadeSeconds) el.crossfadeSeconds.value = String(state.crossfade.seconds);
+        if (el.crossfadeLabel) el.crossfadeLabel.textContent = state.crossfade.seconds + " 秒";
+        if (el.crossfadeStatus) {
+          el.crossfadeStatus.textContent = state.crossfade.enabled
+            ? `淡出淡入 ${state.crossfade.seconds} 秒`
+            : "已关闭";
+        }
+      }
+
+      function persistCrossfade() {
+        store.set("lx-player-crossfade", JSON.stringify(state.crossfade));
+      }
+
+      function setCrossfadeEnabled(enabled) {
+        state.crossfade.enabled = !!enabled;
+        persistCrossfade();
+        updateCrossfadeUi();
+        if (!state.crossfade.enabled) {
+          crossfadeFadingOut = false;
+          cancelVolumeFade(true);
+        }
+        toast(state.crossfade.enabled ? `交叉淡入淡出已开启（${state.crossfade.seconds} 秒）` : "交叉淡入淡出已关闭", { duration: 1800 });
+      }
+
+      function setCrossfadeSeconds(seconds) {
+        state.crossfade.seconds = Math.min(12, Math.max(1, Math.round(Number(seconds) || 4)));
+        persistCrossfade();
+        updateCrossfadeUi();
+      }
+
+      function prefetchKey(item, source) {
+        return [source || "", item?.id || item?.name || "", item?.singer || ""].join("|");
+      }
+
+      function prefetchQuality(item) {
+        const qualities = Object.keys(item?.meta?.qualitys || {});
+        const autoQuality = ["flac24bit", "flac", "320k", "192k", "128k"]
+          .find((quality) => qualities.includes(quality)) || qualities[0] || "128k";
+        return state.quality !== "auto" && qualities.includes(state.quality)
+          ? state.quality
+          : autoQuality;
+      }
+
+      async function prefetchNextTrack() {
+        if (!state.localMode || !state.localQueue.length || !window.desktopSources) return;
+        if (state.playMode === "single") return;
+        const nextIndex = nextLocalIndex(1);
+        if (nextIndex < 0) return;
+        const item = state.localQueue[nextIndex];
+        if (!item || !item.name) return;
+        const source = item.meta?.source || onlineState.source;
+        const key = prefetchKey(item, source);
+        if (prefetchState.key === key) {
+          if (prefetchState.data || prefetchState.promise) return;
+          if (Date.now() - (Number(prefetchState.attemptAt) || 0) < 20000) return;
+        }
+        prefetchState = { key, data: null, promise: null, attemptAt: Date.now() };
+        prefetchState.promise = window.desktopSources.resolve({
+          source,
+          musicInfo: item,
+          quality: prefetchQuality(item)
+        }).then((result) => {
+          if (!result || !result.url) return null;
+          prefetchState.data = { key, url: result.url, item, index: nextIndex, at: Date.now() };
+          return prefetchState.data;
+        }).catch(() => null).finally(() => {
+          prefetchState.promise = null;
+        });
+        await prefetchState.promise;
+      }
+
+      function takePrefetched(item) {
+        const data = prefetchState.data;
+        if (!data) return null;
+        const source = item.meta?.source || onlineState.source;
+        if (data.key !== prefetchKey(item, source)) return null;
+        if (Date.now() - data.at > 120000) {
+          prefetchState = { key: "", data: null, promise: null };
+          return null;
+        }
+        prefetchState = { key: "", data: null, promise: null };
+        return data;
+      }
+
+      function maybePrefetchNext() {
+        if (!state.localMode) return;
+        const audio = el.onlinePreviewAudio;
+        if (!audio) return;
+        const duration = Number(audio.duration);
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        const remaining = duration - Number(audio.currentTime || 0);
+        if (remaining <= 30 && remaining > 0.2) void prefetchNextTrack();
+      }
+
+      /* ============================================================
          歌词偏移
          ============================================================ */
       function offsetLyricMs(ms) {
@@ -12199,6 +13481,8 @@
           }
         }
         if (state.localMode) {
+          crossfadeFadingOut = false;
+          cancelVolumeFade(false);
           if (el.onlinePreviewAudio) {
             el.onlinePreviewAudio.volume = clamp(next / 100, 0, 1);
             el.onlinePreviewAudio.muted = state.mute;
@@ -12440,6 +13724,12 @@
         if (!chip) return;
         setSleepMode(chip.dataset.sleep);
       });
+      el.crossfadeToggle?.addEventListener("click", () => setCrossfadeEnabled(!state.crossfade.enabled));
+      el.crossfadeSeconds?.addEventListener("input", () => setCrossfadeSeconds(el.crossfadeSeconds.value));
+      el.colorModeGroup?.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-color-mode]");
+        if (button) setColorMode(button.dataset.colorMode);
+      });
       el.lyricOffsetMinus?.addEventListener("click", () => setLyricOffset((Number(state.lyricOffset) || 0) - 0.5));
       el.lyricOffsetPlus?.addEventListener("click", () => setLyricOffset((Number(state.lyricOffset) || 0) + 0.5));
       el.lyricSourceBtn?.addEventListener("click", () => {
@@ -12476,6 +13766,28 @@
       el.aboutBackdrop?.addEventListener("click", closeAbout);
       el.aboutGithub?.addEventListener("click", () => openExternalUrl(GITHUB_REPO_URL));
       el.aboutReleases?.addEventListener("click", () => openExternalUrl(GITHUB_RELEASES_URL));
+      el.updateClose?.addEventListener("click", closeUpdatePanel);
+      el.updateBackdrop?.addEventListener("click", closeUpdatePanel);
+      el.updateDownload?.addEventListener("click", () => {
+        const url = updateInfo?.downloadUrl || updateInfo?.htmlUrl;
+        if (url) openExternalUrl(url);
+      });
+      el.updateRelease?.addEventListener("click", () => {
+        const url = updateInfo?.htmlUrl || GITHUB_RELEASES_URL;
+        if (url) openExternalUrl(url);
+      });
+      el.autoUpdateToggle?.addEventListener("click", () => setAutoUpdateEnabled(!state.autoUpdate));
+      el.checkUpdateBtn?.addEventListener("click", () => void checkForUpdates(true));
+      el.infoClose?.addEventListener("click", closeInfoPanel);
+      el.infoBackdrop?.addEventListener("click", closeInfoPanel);
+      el.infoPlayAll?.addEventListener("click", () => {
+        if (!infoState.items.length) return;
+        const queue = infoState.items.slice();
+        closeInfoPanel();
+        void playOnlineTrack(queue[0], 0, queue);
+      });
+      el.artist?.addEventListener("click", openArtistInfo);
+      el.album?.addEventListener("click", openAlbumInfo);
 
       el.fxBtn?.addEventListener("click", openFxPanel);
       el.fxClose?.addEventListener("click", closeFxPanel);
@@ -12645,6 +13957,14 @@
 
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
+        if (el.updatePanel?.classList.contains("open")) {
+          closeUpdatePanel();
+          return;
+        }
+        if (el.infoPanel?.classList.contains("open")) {
+          closeInfoPanel();
+          return;
+        }
         if (el.aboutPanel?.classList.contains("open")) {
           closeAbout();
           return;
@@ -14079,6 +15399,7 @@
 
         const source = item.meta?.source || onlineState.source;
         const resolveKey = [source, item.id || item.name, item.singer || ""].join("|");
+        const prefetched = opts.prefetched || takePrefetched(item);
         if (resolvingKey === resolveKey) {
           toast(`正在解析「${item.name}」，请稍候…`, { loading: true, sticky: true });
           return;
@@ -14117,23 +15438,29 @@
           toast(text, { loading: true, sticky: true });
         };
         stopResolveTimer();
-        updateResolveToast();
-        resolveTimer = setInterval(updateResolveToast, 1000);
-        if (!state.localTrack && !state.name) {
-          showEmpty("正在解析播放地址", `正在通过音源解析《${item.name}》，请稍候…`, "loading");
+        if (prefetched) {
+          setOnlineStatus(`无缝播放「${item.name}」…`);
+        } else {
+          updateResolveToast();
+          resolveTimer = setInterval(updateResolveToast, 1000);
+          if (!state.localTrack && !state.name) {
+            showEmpty("正在解析播放地址", `正在通过音源解析《${item.name}》，请稍候…`, "loading");
+          }
         }
 
         try {
-          const result = await Promise.race([
-            window.desktopSources.resolve({
-              source,
-              musicInfo: item,
-              quality: requestQuality
-            }),
-            new Promise((_, reject) => {
-              setTimeout(() => reject(new Error("音源解析超时，请切换平台或更换音源")), 90000);
-            })
-          ]);
+          const result = prefetched
+            ? { url: prefetched.url }
+            : await Promise.race([
+              window.desktopSources.resolve({
+                source,
+                musicInfo: item,
+                quality: requestQuality
+              }),
+              new Promise((_, reject) => {
+                setTimeout(() => reject(new Error("音源解析超时，请切换平台或更换音源")), 90000);
+              })
+            ]);
           if (token !== localToken) return;
           if (!result || !result.url) throw new Error("没有拿到播放地址");
           const audio = el.onlinePreviewAudio;
@@ -14179,6 +15506,8 @@
           clock.playing = state.status === "playing";
           clock.rate = 1;
 
+          cancelVolumeFade(false);
+          crossfadeFadingOut = false;
           audio.pause();
           // 换歌前清空旧媒体源：避免新歌解析到相同 URL 时浏览器保留 currentTime，
           // 导致下一首从上一首（或恢复进度）的位置继续播放
@@ -14187,7 +15516,7 @@
             audio.load();
           } catch (_) { }
           audio.src = result.url;
-          audio.volume = clamp((Number(state.volume) || 100) / 100, 0, 1);
+          audio.volume = state.crossfade.enabled && opts.resumePlay !== false ? 0 : baseVolume();
           audio.muted = state.mute;
           try { audio.playbackRate = state.localRate; } catch (_) { }
 
@@ -14230,6 +15559,8 @@
           }
 
           await audio.play();
+          if (state.crossfade.enabled && opts.resumePlay !== false) startCrossfadeIn();
+          else audio.volume = baseVolume();
           audioAutoRetrying = false;
           clearTimeout(audioErrorToastTimer);
           rememberCurrentTrack();
@@ -14753,6 +16084,8 @@
               state.progress = current;
               if (Number.isFinite(audio.duration) && audio.duration > 0) state.duration = audio.duration;
               saveResumeProgress(false);
+              maybeStartCrossfadeOut();
+              maybePrefetchNext();
             }
             if (el.onlinePreviewFill) {
               el.onlinePreviewFill.style.width = duration ? `${Math.min(100, (current / duration) * 100)}%` : "0%";
@@ -14800,6 +16133,8 @@
           });
           audio.addEventListener("pause", () => {
             if (el.onlinePreviewToggle) el.onlinePreviewToggle.textContent = "播放";
+            crossfadeFadingOut = false;
+            cancelVolumeFade(true);
             if (state.localMode) {
               state.status = "paused";
               renderMeta();
@@ -14813,6 +16148,8 @@
             if (el.onlinePreviewToggle) el.onlinePreviewToggle.textContent = "播放";
             if (el.onlinePreviewFill) el.onlinePreviewFill.style.width = "100%";
             if (!state.localMode) return;
+            crossfadeFadingOut = false;
+            cancelVolumeFade(true);
             if (state.sleepTimer.stopAfterTrack) {
               state.sleepTimer = { mode: "off", endAt: 0, stopAfterTrack: false, minutes: 0 };
               updateSleepChips();
@@ -14828,7 +16165,9 @@
             }
             if (state.playMode === "single") {
               try { audio.currentTime = 0; } catch (_) { }
-              void audio.play().catch(() => { });
+              void audio.play().then(() => {
+                if (state.crossfade.enabled) startCrossfadeIn();
+              }).catch(() => { });
               state.status = "playing";
               renderMeta();
               renderTransport();
@@ -14883,10 +16222,13 @@
       renderThemeGrid();
       selectTheme(state.theme);
       applyVisualOptions();
+      applyColorMode();
       updateQualityChips();
       updatePlayModeButton();
       updateRateChips();
       updateSleepChips();
+      updateCrossfadeUi();
+      syncAutoUpdateUi();
       updateLyricOffsetUI();
       void loadAboutVersion();
       buildAudioFxUi();
@@ -14917,6 +16259,9 @@
       }
       refreshStatus();
       connectSSE();
+      setTimeout(() => {
+        if (state.autoUpdate) void checkForUpdates(false);
+      }, 4500);
       requestAnimationFrame(frame);
     })();
   </script>
