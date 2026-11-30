@@ -3811,6 +3811,180 @@
       display: none;
     }
 
+    /* ---------------- 关于 ---------------- */
+    .brand[role="button"] {
+      cursor: pointer;
+    }
+
+    .about-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(3, 3, 8, .62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity .24s ease;
+    }
+
+    .about-backdrop.show {
+      opacity: 1;
+    }
+
+    .about-panel {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 91;
+      width: min(460px, calc(100vw - 40px));
+      padding: 30px 30px 22px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: linear-gradient(160deg, rgba(28, 28, 40, .97), rgba(10, 10, 16, .98));
+      box-shadow: 0 36px 100px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .1);
+      transform: translate(-50%, -47%) scale(.96);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .24s ease, visibility .34s;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .about-panel.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .about-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .05);
+      color: rgba(255, 255, 255, .7);
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .about-close:hover {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+
+    .about-close svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .about-hero {
+      text-align: center;
+    }
+
+    .about-logo {
+      width: 66px;
+      height: 66px;
+      margin: 2px auto 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      color: #fff;
+      background: linear-gradient(135deg, rgb(var(--accent-rgb)), rgb(var(--accent-2-rgb)));
+      box-shadow: 0 18px 46px rgba(var(--accent-rgb), .32), inset 0 1px 0 rgba(255, 255, 255, .35);
+    }
+
+    .about-logo svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .about-hero h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: .01em;
+    }
+
+    .about-version {
+      margin: 6px 0 0;
+      color: rgba(var(--accent-rgb), .95);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+
+    .about-desc {
+      margin: 12px 0 0;
+      color: var(--text-dim);
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .about-actions {
+      display: flex;
+      gap: 10px;
+      margin: 22px 0 18px;
+    }
+
+    .about-link {
+      flex: 1;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .05);
+      color: rgba(255, 255, 255, .82);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .about-link:hover {
+      background: rgba(255, 255, 255, .11);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .about-link svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .about-link.primary {
+      background: rgba(var(--accent-rgb), .14);
+      border-color: rgba(var(--accent-rgb), .38);
+      color: rgb(var(--accent-rgb));
+    }
+
+    .about-link.primary:hover {
+      background: rgba(var(--accent-rgb), .22);
+    }
+
+    .about-meta {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--text-faint);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .about-meta p {
+      margin: 5px 0;
+    }
+
+    .about-meta b {
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
     .online-panel {
       position: fixed;
       left: 50%;
@@ -4820,7 +4994,7 @@
   </div>
 
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" id="brandAbout" role="button" tabindex="0" title="关于洛雪沉浸播放器">
       <div class="brand-logo" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M6.2 20.8a7.4 7.4 0 0 1 0-9.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
@@ -4847,6 +5021,12 @@
       <button class="conn-pill" id="connPill" type="button" title="点击修改洛雪音乐开放 API 地址">
         <span class="dot"></span>
         <span id="connText">连接中…</span>
+      </button>
+      <button class="icon-btn" id="githubBtn" type="button" title="GitHub 项目" aria-label="GitHub 项目">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 2.5-.34c.85 0 1.7.12 2.5.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
+        </svg>
       </button>
       <button class="icon-btn" id="onlineTopBtn" type="button" title="在线音乐" aria-label="在线音乐">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
@@ -5470,6 +5650,60 @@
     </footer>
   </section>
 
+  <div class="about-backdrop" id="aboutBackdrop" hidden></div>
+  <section class="about-panel" id="aboutPanel" role="dialog" aria-modal="true" aria-labelledby="aboutTitle"
+    aria-hidden="true">
+    <button class="about-close" id="aboutClose" type="button" aria-label="关闭关于">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+    <div class="about-hero">
+      <div class="about-logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6.2 20.8a7.4 7.4 0 0 1 0-9.6" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" opacity=".55" />
+          <path d="M3 24.2a11.8 11.8 0 0 1 0-16.4" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" opacity=".28" />
+          <g fill="currentColor">
+            <circle cx="11.9" cy="22.7" r="3.3" />
+            <rect x="13.7" y="9.6" width="2.3" height="13.1" rx="1.15" />
+            <circle cx="23.3" cy="20.5" r="3.3" />
+            <rect x="25.1" y="7.4" width="2.3" height="13.1" rx="1.15" />
+            <path d="M13.7 9.6 27.4 6.4v3.6L13.7 13.2z" />
+          </g>
+          <circle cx="27.4" cy="25.7" r="1.7" fill="currentColor" opacity=".8" />
+        </svg>
+      </div>
+      <h2 id="aboutTitle">洛雪沉浸播放器</h2>
+      <p class="about-version" id="aboutVersion">v1.2.0</p>
+      <p class="about-desc">围绕 LX 音源与 Any Listen 扩展打造的沉浸式音乐播放器。</p>
+    </div>
+    <div class="about-actions">
+      <button class="about-link primary" id="aboutGithub" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 2.5-.34c.85 0 1.7.12 2.5.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
+        </svg>
+        GitHub 项目
+      </button>
+      <button class="about-link" id="aboutReleases" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="M7.5 10.5 12 15l4.5-4.5" />
+          <path d="M4.5 17.5v2.5h15v-2.5" />
+        </svg>
+        下载与更新
+      </button>
+    </div>
+    <div class="about-meta">
+      <p>在线音乐需要安装 <b>online-metadata</b> 扩展，并在「音源」页导入你信任的 LX 音源脚本。</p>
+      <p>歌词渲染 <b>AMLL</b>（AGPL-3.0） · 封面取色 <b>Color Thief</b>（MIT） · 图标风格参考 <b>Lucide</b>（ISC）</p>
+      <p>本项目不是洛雪音乐官方项目，不包含音乐内容或音源。请支持正版音乐。</p>
+    </div>
+  </section>
+
   <script src="./vendor/color-thief.global.js"></script>
   <script src="./vendor/amll-core.iife.js"></script>
 
@@ -5585,6 +5819,14 @@
         themeClose: $("themeClose"),
         themeBackdrop: $("themeBackdrop"),
         themeGrid: $("themeGrid"),
+        githubBtn: $("githubBtn"),
+        brandAbout: $("brandAbout"),
+        aboutPanel: $("aboutPanel"),
+        aboutBackdrop: $("aboutBackdrop"),
+        aboutClose: $("aboutClose"),
+        aboutGithub: $("aboutGithub"),
+        aboutReleases: $("aboutReleases"),
+        aboutVersion: $("aboutVersion"),
         onlineTopBtn: $("onlineTopBtn"),
         onlinePanel: $("onlinePanel"),
         onlineBackdrop: $("onlineBackdrop"),
@@ -7095,6 +7337,55 @@
         try { el.themeHandle.focus({ preventScroll: true }); } catch (_) { }
       }
 
+      const GITHUB_REPO_URL = "https://github.com/Moore0421/LxImmersivePlayer";
+      const GITHUB_RELEASES_URL = GITHUB_REPO_URL + "/releases";
+      let aboutVersionLoaded = false;
+      let aboutBackdropTimer = null;
+
+      function openExternalUrl(url) {
+        if (window.desktopLauncher?.openExternal) {
+          window.desktopLauncher.openExternal(url).catch(() => { });
+        } else {
+          window.open(url, "_blank", "noopener");
+        }
+      }
+
+      async function loadAboutVersion() {
+        if (aboutVersionLoaded || !window.desktopApp?.version) return;
+        aboutVersionLoaded = true;
+        try {
+          const version = await window.desktopApp.version();
+          if (version && el.aboutVersion) el.aboutVersion.textContent = "v" + version;
+        } catch (_) { }
+      }
+
+      function openAbout() {
+        if (!el.aboutPanel || !el.aboutBackdrop) return;
+        closeThemePanel();
+        if (onlineState.open) closeOnlinePanel();
+        clearTimeout(aboutBackdropTimer);
+        el.aboutBackdrop.hidden = false;
+        void el.aboutBackdrop.offsetWidth;
+        el.aboutBackdrop.classList.add("show");
+        el.aboutPanel.classList.add("open");
+        el.aboutPanel.setAttribute("aria-hidden", "false");
+        void loadAboutVersion();
+        setTimeout(() => {
+          try { el.aboutClose.focus({ preventScroll: true }); } catch (_) { }
+        }, 140);
+      }
+
+      function closeAbout() {
+        if (!el.aboutPanel || !el.aboutPanel.classList.contains("open")) return;
+        el.aboutPanel.classList.remove("open");
+        el.aboutPanel.setAttribute("aria-hidden", "true");
+        el.aboutBackdrop.classList.remove("show");
+        clearTimeout(aboutBackdropTimer);
+        aboutBackdropTimer = setTimeout(() => {
+          el.aboutBackdrop.hidden = true;
+        }, 320);
+      }
+
       /* ============================================================
          播放页样式
          ============================================================ */
@@ -8384,6 +8675,18 @@
       el.favBtn.addEventListener("click", toggleCollect);
 
       el.themeHandle.addEventListener("click", openThemePanel);
+      el.githubBtn?.addEventListener("click", () => openExternalUrl(GITHUB_REPO_URL));
+      el.brandAbout?.addEventListener("click", openAbout);
+      el.brandAbout?.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openAbout();
+        }
+      });
+      el.aboutClose?.addEventListener("click", closeAbout);
+      el.aboutBackdrop?.addEventListener("click", closeAbout);
+      el.aboutGithub?.addEventListener("click", () => openExternalUrl(GITHUB_REPO_URL));
+      el.aboutReleases?.addEventListener("click", () => openExternalUrl(GITHUB_RELEASES_URL));
       el.themeTopBtn.addEventListener("click", openThemePanel);
       el.themeClose.addEventListener("click", closeThemePanel);
       el.themeBackdrop.addEventListener("click", closeThemePanel);
@@ -8499,6 +8802,10 @@
 
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
+        if (el.aboutPanel?.classList.contains("open")) {
+          closeAbout();
+          return;
+        }
         if (document.body.classList.contains("online-open")) {
           closeOnlinePanel();
           return;
@@ -10645,6 +10952,7 @@
       applyVisualOptions();
       updateQualityChips();
       updatePlayModeButton();
+      void loadAboutVersion();
       updateDesktopLyricsControls();
       updateMiniControls();
       if (state.desktopLyrics.enabled && window.desktopLyrics) {
