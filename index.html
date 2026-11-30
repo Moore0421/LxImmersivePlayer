@@ -7928,6 +7928,21 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .info-cover {
+      width: 56px;
+      height: 56px;
+      flex: none;
+      border-radius: 12px;
+      background-color: rgba(255, 255, 255, .06);
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(255, 255, 255, .08);
+    }
+
+    .info-cover[hidden] {
+      display: none;
+    }
+
     .info-kind {
       display: inline-block;
       margin-bottom: 6px;
@@ -7950,6 +7965,11 @@
       margin: 5px 0 0;
       color: var(--text-faint);
       font-size: 11px;
+    }
+
+    .info-head-text {
+      flex: 1;
+      min-width: 0;
     }
 
     .info-head-actions {
@@ -8525,6 +8545,143 @@
 
     body.theme-light.playing .disc-halo {
       opacity: .6;
+    }
+
+    body.theme-light .vol-slider {
+      background: linear-gradient(90deg,
+          rgb(var(--accent-rgb)) 0 var(--vol, 100%),
+          rgba(20, 20, 30, .18) var(--vol, 100%) 100%);
+    }
+
+    body.theme-light .vol-popover::after {
+      background: #fff;
+      border-color: rgba(20, 20, 30, .1);
+    }
+
+    body.theme-light .panel-foot {
+      color: #6f6f78;
+    }
+
+    body.theme-light .panel-foot a {
+      color: #56565f;
+      border-color: rgba(20, 20, 30, .22);
+    }
+
+    body.theme-light .panel-foot a:hover {
+      color: rgb(var(--accent-rgb));
+      border-color: rgba(var(--accent-rgb), .5);
+    }
+
+    body.theme-light kbd {
+      border-color: rgba(20, 20, 30, .14);
+      background: rgba(20, 20, 30, .05);
+      color: #55555e;
+    }
+
+    body.theme-light .theme-panel {
+      color: #14141a;
+    }
+
+    body.theme-light .theme-panel-head h2 {
+      color: #111117;
+    }
+
+    body.theme-light .theme-panel-head p {
+      color: #7b7b84;
+    }
+
+    body.theme-light .section-label {
+      color: #14141a;
+    }
+
+    body.theme-light .section-label small {
+      color: #8f8f99;
+    }
+
+    body.theme-light .option-text span,
+    body.theme-light .range-head span {
+      color: #17171d;
+    }
+
+    body.theme-light .option-text small,
+    body.theme-light .range-head small,
+    body.theme-light .option-note {
+      color: #6f6f78;
+    }
+
+    body.theme-light .theme-panel .color-field {
+      color: #5f5f68;
+    }
+
+    body.theme-light .theme-panel-foot {
+      color: #83838c;
+    }
+
+    body.theme-light .theme-panel-foot::before {
+      background: linear-gradient(180deg, transparent, rgba(247, 246, 251, .96));
+    }
+
+    body.theme-light .credit-line {
+      color: #83838c;
+    }
+
+    body.theme-light .credit-line a {
+      color: #5c5c65;
+      border-color: rgba(20, 20, 30, .2);
+    }
+
+    body.theme-light .credit-line a:hover {
+      color: rgb(var(--accent-rgb));
+      border-color: rgba(var(--accent-rgb), .5);
+    }
+
+    body.theme-light .theme-swatch:not(.auto) {
+      background:
+        radial-gradient(circle at 24% 18%, rgba(255, 255, 255, .95), transparent 46%),
+        linear-gradient(155deg, #ffffff, #ececf3);
+      box-shadow: inset 0 0 0 1px rgba(20, 20, 30, .08), 0 5px 14px rgba(40, 30, 70, .08);
+    }
+
+    body.theme-light .theme-swatch::after {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .65), transparent 34%);
+    }
+
+    body.theme-light .theme-name {
+      color: #55555e;
+    }
+
+    body.theme-light .theme-card.active .theme-name {
+      color: #111117;
+    }
+
+    body.theme-light .theme-check {
+      background: rgba(255, 255, 255, .88);
+      color: rgb(var(--accent-rgb));
+      box-shadow: 0 4px 10px rgba(40, 30, 70, .14);
+    }
+
+    body.theme-light .layout-preview {
+      background: #ffffff;
+      border-color: rgba(20, 20, 30, .08);
+      color: rgba(28, 28, 36, .38);
+    }
+
+    body.theme-light .layout-option.active .layout-preview {
+      color: rgba(var(--accent-rgb), .9);
+      border-color: rgba(var(--accent-rgb), .35);
+    }
+
+    body.theme-light .layout-name {
+      color: #55555e;
+    }
+
+    body.theme-light .layout-option.active .layout-name {
+      color: #111117;
+    }
+
+    body.theme-light .info-cover {
+      background-color: rgba(20, 20, 30, .05);
+      box-shadow: 0 8px 22px rgba(40, 30, 70, .16), inset 0 0 0 1px rgba(20, 20, 30, .08);
     }
 
     body.theme-light .theme-backdrop,
@@ -9372,6 +9529,7 @@
   <section class="info-panel" id="infoPanel" role="dialog" aria-modal="true" aria-labelledby="infoTitle"
     aria-hidden="true">
     <header class="info-head">
+      <div class="info-cover" id="infoCover" hidden></div>
       <div class="info-head-text">
         <span class="info-kind" id="infoKind">歌手</span>
         <h2 id="infoTitle">歌手</h2>
@@ -9567,6 +9725,7 @@
         infoPanel: $("infoPanel"),
         infoClose: $("infoClose"),
         infoKind: $("infoKind"),
+        infoCover: $("infoCover"),
         infoTitle: $("infoTitle"),
         infoSub: $("infoSub"),
         infoPlayAll: $("infoPlayAll"),
@@ -11422,6 +11581,10 @@
         infoState.title = title;
         infoState.items = [];
         const token = ++infoState.token;
+        if (el.infoCover) {
+          el.infoCover.hidden = true;
+          el.infoCover.style.backgroundImage = "";
+        }
         el.infoKind.textContent = kind === "artist" ? "歌手" : "专辑";
         el.infoTitle.textContent = title;
         el.infoSub.textContent = "正在聚合各平台歌曲…";
@@ -11503,6 +11666,17 @@
         const items = (matched.length >= 3 ? matched : all).slice(0, 80);
         infoState.items = items;
         renderInfoResults(items, platforms.length);
+        void updateInfoCover(items[0], token);
+      }
+
+      async function updateInfoCover(item, token) {
+        if (!item || !el.infoCover) return;
+        const direct = item.pic || item.img || item.meta?.picUrl || "";
+        let url = direct;
+        if (!url) url = await fetchSongCover(item, item.meta?.source);
+        if (token !== infoState.token || !url) return;
+        el.infoCover.style.backgroundImage = `url("${queueCssUrl(url)}")`;
+        el.infoCover.hidden = false;
       }
 
       function renderInfoResults(items, platformCount) {
@@ -11541,6 +11715,17 @@
             cover = document.createElement("div");
             cover.className = "online-cover empty";
             cover.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V6.6l9-2v10" stroke-linecap="round"/><circle cx="6.7" cy="18" r="2.4" fill="currentColor"/><circle cx="15.7" cy="15.6" r="2.4" fill="currentColor"/></svg>';
+            void fetchSongCover(item, item.meta?.source).then((url) => {
+              if (!url || !cover.isConnected) return;
+              const image = document.createElement("img");
+              image.className = "online-cover";
+              image.src = url;
+              image.alt = "";
+              image.loading = "lazy";
+              image.referrerPolicy = "no-referrer";
+              image.addEventListener("error", () => { image.remove(); });
+              cover.replaceWith(image);
+            });
           }
 
           const main = document.createElement("div");
