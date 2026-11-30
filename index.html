@@ -3814,6 +3814,7 @@
     /* ---------------- 关于 ---------------- */
     .brand[role="button"] {
       cursor: pointer;
+      -webkit-app-region: no-drag;
     }
 
     .about-backdrop {
@@ -5979,6 +5980,7 @@
         albumName: "",
         duration: 0,
         progress: 0,
+        expectedStartAt: 0,
         playbackRate: 1,
         picUrl: "",
         collect: false,
@@ -10321,12 +10323,12 @@
           audio.muted = state.mute;
 
           const resumeAt = Math.max(0, Number(opts.resumeAt) || 0);
-          if (resumeAt > 0) {
-            try { audio.currentTime = resumeAt; } catch (_) { }
-            state.progress = resumeAt;
-            clock.base = resumeAt;
-            clock.at = performance.now();
-          }
+          state.expectedStartAt = resumeAt;
+          // 无论是否恢复进度都显式设置起始位置，避免新歌继承上一首的 currentTime
+          try { audio.currentTime = resumeAt; } catch (_) { }
+          state.progress = resumeAt;
+          clock.base = resumeAt;
+          clock.at = performance.now();
 
           setCover(state.picUrl);
           renderMeta();
@@ -10865,6 +10867,23 @@
               renderMeta();
               renderTransport();
               updateMediaSession();
+            }
+            // 兜底：媒体元数据加载后校正起始位置，防止个别情况下沿用上一首进度
+            if (state.localMode) {
+              const expected = Math.max(0, Number(state.expectedStartAt) || 0);
+              if (expected === 0) {
+                if (audio.currentTime > 1) {
+                  try { audio.currentTime = 0; } catch (_) { }
+                  state.progress = 0;
+                  clock.base = 0;
+                  clock.at = performance.now();
+                }
+              } else if (Math.abs(audio.currentTime - expected) > 2) {
+                try { audio.currentTime = expected; } catch (_) { }
+                state.progress = expected;
+                clock.base = expected;
+                clock.at = performance.now();
+              }
             }
           });
           audio.addEventListener("play", () => {
