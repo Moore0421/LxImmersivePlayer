@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, dialog, screen, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, Tray, nativeImage, shell, dialog, screen, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const { execFile } = require("child_process");
@@ -39,6 +39,9 @@ if (!gotLock) {
   let extensionHost = null;
   let lxSourceHost = null;
   let mediaProxy = null;
+  let tray = null;
+  let isQuitting = false;
+  const trayStatus = { title: "", artist: "", playing: false };
 
   const configFile = () => path.join(app.getPath("userData"), "config.json");
   const logFile = () => path.join(app.getPath("userData"), "launcher.log");
@@ -301,6 +304,70 @@ if (!gotLock) {
     return false;
   }
 
+  function showMainWindow() {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      createWindow();
+      return;
+    }
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+    updateTrayMenu();
+  }
+
+  function hideMainWindow() {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide();
+    updateTrayMenu();
+  }
+
+  function sendTrayAction(action) {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.webContents.send("tray:action", action);
+  }
+
+  function updateTrayMenu() {
+    if (!tray) return;
+    const visible = !!(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
+    const hasTrack = !!trayStatus.title;
+    const trackLabel = hasTrack
+      ? trayStatus.title + (trayStatus.artist ? " · " + trayStatus.artist : "")
+      : "洛雪沉浸播放器";
+    const menu = Menu.buildFromTemplate([
+      { label: trackLabel, enabled: false },
+      { type: "separator" },
+      { label: visible ? "隐藏主窗口" : "显示主窗口", click: () => (visible ? hideMainWindow() : showMainWindow()) },
+      { label: trayStatus.playing ? "暂停" : "播放", click: () => sendTrayAction("toggle-play") },
+      { label: "上一首", click: () => sendTrayAction("prev") },
+      { label: "下一首", click: () => sendTrayAction("next") },
+      { type: "separator" },
+      { label: "退出", click: () => { isQuitting = true; app.quit(); } }
+    ]);
+    tray.setContextMenu(menu);
+    tray.setToolTip(hasTrack ? trackLabel : "洛雪沉浸播放器");
+  }
+
+  function createTray() {
+    if (tray) return;
+    try {
+      let image = nativeImage.createFromPath(path.join(__dirname, "build", "icon.png"));
+      if (!image.isEmpty()) image = image.resize({ width: 16, height: 16 });
+      tray = new Tray(image);
+      tray.setToolTip("洛雪沉浸播放器");
+      tray.on("click", () => {
+        if (!mainWindow || mainWindow.isDestroyed()) {
+          createWindow();
+          return;
+        }
+        if (mainWindow.isVisible() && !mainWindow.isMinimized()) hideMainWindow();
+        else showMainWindow();
+      });
+      updateTrayMenu();
+      log("tray created");
+    } catch (error) {
+      log("createTray: " + error.message);
+    }
+  }
+
   function createWindow() {
     const workArea = screen.getPrimaryDisplay().workAreaSize;
     mainWindow = new BrowserWindow({
@@ -359,10 +426,24 @@ if (!gotLock) {
       if (mainWindow) mainWindow.webContents.send("win-maximized", false);
     });
 
+    mainWindow.on("close", (event) => {
+      if (!isQuitting && tray) {
+        event.preventDefault();
+        mainWindow.hide();
+        updateTrayMenu();
+      }
+    });
+
+    mainWindow.on("show", updateTrayMenu);
+    mainWindow.on("hide", updateTrayMenu);
+    mainWindow.on("minimize", updateTrayMenu);
+    mainWindow.on("restore", updateTrayMenu);
+
     mainWindow.on("closed", () => {
       closeDesktopLyricsWindow();
       miniState = null;
       mainWindow = null;
+      updateTrayMenu();
     });
   }
 
@@ -400,6 +481,15 @@ if (!gotLock) {
   });
 
   ipcMain.handle("app:version", () => app.getVersion());
+
+  ipcMain.on("tray:status", (event, payload) => {
+    if (!mainWindow || event.sender !== mainWindow.webContents) return;
+    const data = payload && typeof payload === "object" ? payload : {};
+    trayStatus.title = typeof data.title === "string" ? data.title.trim().slice(0, 80) : "";
+    trayStatus.artist = typeof data.artist === "string" ? data.artist.trim().slice(0, 80) : "";
+    trayStatus.playing = !!data.playing;
+    updateTrayMenu();
+  });
 
   ipcMain.handle("win-set-mini", (event, enabled, size) => {
     if (!mainWindow || event.sender !== mainWindow.webContents) return false;
@@ -548,6 +638,7 @@ if (!gotLock) {
     });
 
     createWindow();
+    createTray();
     // 在线播放已由扩展音源接管，不再自动拉起 LX / LxFluentBar。
     // 如需继续使用洛雪，可手动启动；应用内播放不会依赖它。
 
@@ -557,6 +648,11 @@ if (!gotLock) {
   });
 
   app.on("before-quit", () => {
+    isQuitting = true;
+    if (tray) {
+      tray.destroy();
+      tray = null;
+    }
     closeDesktopLyricsWindow();
     if (extensionHost) extensionHost.dispose();
     if (lxSourceHost) lxSourceHost.dispose();
@@ -564,12 +660,10 @@ if (!gotLock) {
   });
 
   app.on("second-instance", () => {
-    if (!mainWindow) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.focus();
+    showMainWindow();
   });
 
   app.on("window-all-closed", () => {
-    app.quit();
+    if (!tray) app.quit();
   });
 }

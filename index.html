@@ -492,6 +492,35 @@
       margin-bottom: clamp(18px, 3.2vh, 34px);
     }
 
+    .spectrum {
+      width: min(420px, 100%);
+      height: 54px;
+      margin: -6px 0 12px;
+      flex: none;
+      opacity: .92;
+      pointer-events: none;
+    }
+
+    .spectrum[hidden] {
+      display: none;
+    }
+
+    .spectrum canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    body.mini-mode .spectrum {
+      display: none !important;
+    }
+
+    body.layout-orb .spectrum {
+      height: 32px;
+      width: 100%;
+      margin: 0;
+    }
+
     .disc-halo {
       position: absolute;
       inset: -9%;
@@ -1306,21 +1335,17 @@
       color: rgba(255, 255, 255, .55);
     }
 
-    .lyric-tools {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 20px;
-      border-top: 1px solid var(--border);
-    }
-
     .lyric-offset {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex: none;
       font-size: 10.5px;
       color: var(--text-faint);
+    }
+
+    .lyric-offset .lyric-offset-label {
+      display: none;
     }
 
     .lyric-offset button {
@@ -6803,6 +6828,57 @@
       }
     }
 
+    /* ---------------- 音效扩展 / 频谱 ---------------- */
+    .fx-label-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fx-label-actions .mini-btn {
+      height: 26px;
+      padding: 0 10px;
+      font-size: 10.5px;
+    }
+
+    .fx-preset-item {
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--accent-2-rgb), .3);
+      background: rgba(var(--accent-2-rgb), .08);
+    }
+
+    .fx-preset-item .fx-preset {
+      border: 0;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .fx-preset-item .fx-preset.active {
+      color: rgb(var(--accent-2-rgb));
+      background: rgba(var(--accent-2-rgb), .16);
+    }
+
+    .fx-preset-del {
+      width: 22px;
+      align-self: stretch;
+      padding: 0;
+      border: 0;
+      border-left: 1px solid rgba(255, 255, 255, .08);
+      background: transparent;
+      color: rgba(255, 255, 255, .35);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .fx-preset-del:hover {
+      background: rgba(255, 90, 90, .16);
+      color: #ffb4b4;
+    }
+
     @media (prefers-reduced-motion: reduce) {
 
       .disc,
@@ -6955,6 +7031,10 @@
           <div class="disc-grooves"></div>
           <div class="disc-sheen"></div>
         </div>
+      </div>
+
+      <div class="spectrum" id="spectrum" hidden aria-hidden="true">
+        <canvas id="spectrumCanvas"></canvas>
       </div>
 
       <div class="track-meta">
@@ -7142,16 +7222,6 @@
         </div>
       </div>
 
-      <div class="lyric-tools">
-        <div class="lyric-offset">
-          <span>歌词偏移</span>
-          <button id="lyricOffsetMinus" type="button" aria-label="歌词提前 0.5 秒">−</button>
-          <span id="lyricOffsetValue">0.0s</span>
-          <button id="lyricOffsetPlus" type="button" aria-label="歌词延后 0.5 秒">+</button>
-        </div>
-        <button class="lyric-source-btn" id="lyricSourceBtn" type="button" title="尝试其他平台的歌词">歌词换源</button>
-      </div>
-
       <div class="panel-foot">
         <span>歌词渲染 <a href="https://github.com/amll-dev/applemusic-like-lyrics" target="_blank"
             rel="noopener noreferrer">AMLL</a> · AGPL-3.0</span>
@@ -7289,6 +7359,22 @@
       </section>
 
       <section class="theme-section">
+        <div class="section-label"><span>歌词工具</span><small>LYRICS</small></div>
+        <div class="option-row">
+          <div class="option-text"><span>歌词偏移</span><small>正值延后、负值提前，±5 秒</small></div>
+          <div class="lyric-offset">
+            <button id="lyricOffsetMinus" type="button" aria-label="歌词提前 0.5 秒">−</button>
+            <span id="lyricOffsetValue">0.0s</span>
+            <button id="lyricOffsetPlus" type="button" aria-label="歌词延后 0.5 秒">+</button>
+          </div>
+        </div>
+        <div class="option-row">
+          <div class="option-text"><span>歌词换源</span><small>自动尝试其他平台的歌词匹配</small></div>
+          <button class="lyric-source-btn" id="lyricSourceBtn" type="button" title="尝试其他平台的歌词">换源</button>
+        </div>
+      </section>
+
+      <section class="theme-section">
         <div class="section-label"><span>主题色</span><small>THEMES</small></div>
         <div class="theme-grid" id="themeGrid"></div>
 
@@ -7328,6 +7414,11 @@
           <div class="option-text"><span>封面代理取色</span><small>通过开源图片代理规避 CORS</small></div>
           <button class="switch" id="optProxy" type="button" role="switch" aria-checked="true"
             aria-label="封面代理取色"><span></span></button>
+        </div>
+        <div class="option-row">
+          <div class="option-text"><span>频谱可视化</span><small>在唱片下方显示实时频谱（应用内播放）</small></div>
+          <button class="switch" id="optSpectrum" type="button" role="switch" aria-checked="false"
+            aria-label="频谱可视化"><span></span></button>
         </div>
       </section>
 
@@ -7559,7 +7650,7 @@
         </svg>
       </div>
       <h2 id="aboutTitle">洛雪沉浸播放器</h2>
-      <p class="about-version" id="aboutVersion">v1.2.0</p>
+      <p class="about-version" id="aboutVersion">v1.3.2</p>
       <p class="about-desc">围绕 LX 音源与 Any Listen 扩展打造的沉浸式音乐播放器。</p>
     </div>
     <div class="about-actions">
@@ -7592,7 +7683,7 @@
     <div class="fx-head">
       <div>
         <h2 id="fxTitle">音效</h2>
-        <p>均衡器 · 低音 · 混响 · 动态压缩，仅作用于应用内音乐</p>
+        <p>均衡器 · 立体声宽度 · 混响 · 动态压缩，仅作用于应用内音乐</p>
       </div>
       <div class="fx-head-actions">
         <button class="switch" id="fxToggle" type="button" role="switch" aria-checked="false"
@@ -7601,7 +7692,13 @@
       </div>
     </div>
     <div class="fx-section">
-      <div class="fx-label"><span>预设</span><small id="fxPresetLabel">默认</small></div>
+      <div class="fx-label">
+        <span>预设</span>
+        <div class="fx-label-actions">
+          <small id="fxPresetLabel">默认</small>
+          <button class="mini-btn" id="fxPresetSave" type="button">保存当前</button>
+        </div>
+      </div>
       <div class="fx-presets" id="fxPresets"></div>
     </div>
     <div class="fx-section">
@@ -7624,6 +7721,10 @@
       <div class="fx-range">
         <div class="fx-range-head"><span>动态压缩</span><small id="fxCompLabel">关闭</small></div>
         <input type="range" id="fxComp" min="0" max="100" step="5" value="0" aria-label="动态压缩">
+      </div>
+      <div class="fx-range">
+        <div class="fx-range-head"><span>立体声宽度</span><small id="fxWidthLabel">100%</small></div>
+        <input type="range" id="fxWidth" min="0" max="200" step="5" value="100" aria-label="立体声宽度">
       </div>
     </div>
     <div class="fx-foot">
@@ -7725,6 +7826,9 @@
         fxReverbLabel: $("fxReverbLabel"),
         fxComp: $("fxComp"),
         fxCompLabel: $("fxCompLabel"),
+        fxWidth: $("fxWidth"),
+        fxWidthLabel: $("fxWidthLabel"),
+        fxPresetSave: $("fxPresetSave"),
         fxReset: $("fxReset"),
         rateGroup: $("rateGroup"),
         sleepGroup: $("sleepGroup"),
@@ -7733,6 +7837,9 @@
         lyricOffsetPlus: $("lyricOffsetPlus"),
         lyricOffsetValue: $("lyricOffsetValue"),
         lyricSourceBtn: $("lyricSourceBtn"),
+        spectrum: $("spectrum"),
+        spectrumCanvas: $("spectrumCanvas"),
+        optSpectrum: $("optSpectrum"),
         fsBtn: $("fsBtn"),
         bgCover: $("bgCover"),
         cover: $("cover"),
@@ -8022,7 +8129,9 @@
             bass: 0,
             treble: 0,
             reverb: 0,
-            compress: 0
+            compress: 0,
+            width: 100,
+            customPresets: []
           };
           const clampFx = (value, min, max) => Math.min(max, Math.max(min, Number(value) || 0));
           try {
@@ -8037,6 +8146,18 @@
               defaults.treble = clampFx(saved.treble, 0, 12);
               defaults.reverb = clampFx(saved.reverb, 0, 100);
               defaults.compress = clampFx(saved.compress, 0, 100);
+              defaults.width = saved.width === undefined ? 100 : clampFx(saved.width, 0, 200);
+              if (Array.isArray(saved.customPresets)) {
+                defaults.customPresets = saved.customPresets
+                  .filter((item) => item && typeof item.id === "string" &&
+                    Array.isArray(item.gains) && item.gains.length === 10)
+                  .slice(0, 8)
+                  .map((item, index) => ({
+                    id: item.id,
+                    name: String(item.name || "自定义 " + (index + 1)).slice(0, 12),
+                    gains: item.gains.map((value) => clampFx(value, -12, 12))
+                  }));
+              }
             }
           } catch (_) { }
           return defaults;
@@ -8051,7 +8172,7 @@
         visual: (() => {
           const defaults = {
             aurora: true, spin: true, lyricBlur: true, fontSize: "normal",
-            auroraIntensity: 38, coverBlur: 120, glassBlur: 18, grain: true
+            auroraIntensity: 38, coverBlur: 120, glassBlur: 18, grain: true, spectrum: false
           };
           try {
             return Object.assign(defaults, JSON.parse(store.get("lx-player-visual") || "{}"));
@@ -8822,6 +8943,7 @@
         lastDurationText = state.duration;
         if (el.orbAmbientTitle) el.orbAmbientTitle.textContent = hasSong ? state.name : "洛雪音乐";
         if (el.orbAmbientArtist) el.orbAmbientArtist.textContent = hasSong ? (state.singer || "") : "IMMERSIVE PLAYER";
+        syncTrayStatus();
         syncAMLLPlayback();
       }
 
@@ -8830,6 +8952,21 @@
         el.playBtn.setAttribute("aria-label", playing ? "暂停" : "播放");
         el.playBtn.title = playing ? "暂停（空格）" : "播放（空格）";
         el.seekbar.setAttribute("aria-valuemax", String(Math.max(1, Math.round(state.duration))));
+        syncTrayStatus();
+      }
+
+      let lastTrayStatus = "";
+      function syncTrayStatus() {
+        if (typeof window.desktopTray?.update !== "function") return;
+        const status = {
+          title: state.name || "",
+          artist: state.singer || "",
+          playing: state.status === "playing"
+        };
+        const signature = JSON.stringify(status);
+        if (signature === lastTrayStatus) return;
+        lastTrayStatus = signature;
+        window.desktopTray.update(status);
       }
 
       function renderVolume() {
@@ -9252,6 +9389,14 @@
         setSwitch(el.optBlur, state.visual.lyricBlur);
         setSwitch(el.optProxy, state.proxyEnabled);
         setSwitch(el.optGrain, state.visual.grain);
+        setSwitch(el.optSpectrum, state.visual.spectrum);
+
+        if (state.visual.spectrum) {
+          ensureAudioFx();
+          startSpectrum();
+        } else {
+          stopSpectrum();
+        }
 
         const syncRange = (node, label, value, text) => {
           if (node) node.value = String(value);
@@ -9399,7 +9544,13 @@
         comp: null,
         dry: null,
         wet: null,
-        convolver: null
+        convolver: null,
+        analyser: null,
+        splitter: null,
+        mid: null,
+        sideGain: null,
+        negSide: null,
+        merger: null
       };
       let fxBackdropTimer = null;
 
@@ -9421,7 +9572,10 @@
       }
 
       function ensureAudioFx() {
-        if (!state.audioFx.enabled) return;
+        const width = Number(state.audioFx.width);
+        const needsGraph = state.audioFx.enabled || state.visual.spectrum ||
+          (Number.isFinite(width) && width !== 100);
+        if (!needsGraph) return;
         const audio = el.onlinePreviewAudio;
         if (!audio) return;
         if (!audioFx.ctx) {
@@ -9459,6 +9613,40 @@
             const convolver = ctx.createConvolver();
             convolver.buffer = buildImpulse(ctx, 1.6, 2.4);
 
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 512;
+            analyser.smoothingTimeConstant = 0.82;
+
+            // 中/侧处理：宽度 0% 为单声道，100% 为原始立体声，200% 为加宽
+            const splitter = ctx.createChannelSplitter(2);
+            const lMid = ctx.createGain();
+            const rMid = ctx.createGain();
+            lMid.gain.value = 0.5;
+            rMid.gain.value = 0.5;
+            const mid = ctx.createGain();
+            const lSide = ctx.createGain();
+            const rSide = ctx.createGain();
+            lSide.gain.value = 0.5;
+            rSide.gain.value = -0.5;
+            const sideGain = ctx.createGain();
+            sideGain.gain.value = 1;
+            const negSide = ctx.createGain();
+            negSide.gain.value = -1;
+            const merger = ctx.createChannelMerger(2);
+            splitter.connect(lMid, 0);
+            splitter.connect(rMid, 1);
+            lMid.connect(mid);
+            rMid.connect(mid);
+            splitter.connect(lSide, 0);
+            splitter.connect(rSide, 1);
+            lSide.connect(sideGain);
+            rSide.connect(sideGain);
+            mid.connect(merger, 0, 0);
+            mid.connect(merger, 0, 1);
+            sideGain.connect(merger, 0, 0);
+            sideGain.connect(negSide);
+            negSide.connect(merger, 0, 1);
+
             let node = source;
             for (const filter of filters) {
               node.connect(filter);
@@ -9467,13 +9655,18 @@
             node.connect(bass);
             bass.connect(treble);
             treble.connect(comp);
-            comp.connect(dry);
+            comp.connect(analyser);
+            analyser.connect(splitter);
+            merger.connect(dry);
             dry.connect(ctx.destination);
-            comp.connect(convolver);
+            analyser.connect(convolver);
             convolver.connect(wet);
             wet.connect(ctx.destination);
 
-            Object.assign(audioFx, { ctx, source, filters, bass, treble, comp, dry, wet, convolver });
+            Object.assign(audioFx, {
+              ctx, source, filters, bass, treble, comp, dry, wet, convolver,
+              analyser, splitter, mid, sideGain, negSide, merger
+            });
           } catch (error) {
             console.warn("音效初始化失败，已跳过", error);
             return;
@@ -9483,6 +9676,7 @@
           audioFx.ctx.resume().catch(() => { });
         }
         applyAudioFx();
+        startSpectrum();
       }
 
       function applyAudioFx() {
@@ -9508,11 +9702,200 @@
           audioFx.comp.ratio.value = 1.5 + (compLevel / 100) * 8;
           audioFx.comp.knee.value = 10;
         }
+        if (audioFx.sideGain) {
+          const width = Math.min(200, Math.max(0, Number(fxState.width)));
+          audioFx.sideGain.gain.value = Number.isFinite(width) ? width / 100 : 1;
+        }
+      }
+
+      /* ---------- 频谱可视化 ---------- */
+      const spectrumView = { raf: 0, ctx: null, data: null };
+
+      function stopSpectrum() {
+        if (spectrumView.raf) cancelAnimationFrame(spectrumView.raf);
+        spectrumView.raf = 0;
+        if (el.spectrum) el.spectrum.hidden = true;
+      }
+
+      function startSpectrum() {
+        if (!state.visual.spectrum || !el.spectrumCanvas || !el.spectrum) return;
+        el.spectrum.hidden = false;
+        if (spectrumView.raf) return;
+        const tick = () => {
+          spectrumView.raf = requestAnimationFrame(tick);
+          drawSpectrum();
+        };
+        spectrumView.raf = requestAnimationFrame(tick);
+      }
+
+      function drawSpectrum() {
+        const canvas = el.spectrumCanvas;
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(1, Math.round(rect.width));
+        const height = Math.max(1, Math.round(rect.height));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const pixelWidth = Math.round(width * dpr);
+        const pixelHeight = Math.round(height * dpr);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        const ctx = spectrumView.ctx || (spectrumView.ctx = canvas.getContext("2d"));
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const rootStyle = getComputedStyle(document.documentElement);
+        const accent = (rootStyle.getPropertyValue("--accent-rgb").trim() || "255, 107, 157");
+        const accent2 = (rootStyle.getPropertyValue("--accent-2-rgb").trim() || "139, 92, 246");
+
+        const analyser = audioFx.analyser;
+        const barCount = Math.max(24, Math.min(64, Math.floor(width / 8)));
+        const gap = Math.max(1, (width / barCount) * 0.32);
+        const barWidth = Math.max(1, width / barCount - gap);
+        let data = spectrumView.data;
+        if (analyser) {
+          if (!data || data.length !== analyser.frequencyBinCount) {
+            data = spectrumView.data = new Uint8Array(analyser.frequencyBinCount);
+          }
+          analyser.getByteFrequencyData(data);
+        }
+        const binCount = data ? data.length : 0;
+        const audio = el.onlinePreviewAudio;
+        const playing = state.status === "playing" ||
+          !!(audio && !audio.paused && !audio.ended && audio.readyState >= 2);
+        const idleTime = performance.now() / 1000;
+        const gradient = ctx.createLinearGradient(0, height, 0, 0);
+        gradient.addColorStop(0, "rgba(" + accent + ", .92)");
+        gradient.addColorStop(.65, "rgba(" + accent + ", .55)");
+        gradient.addColorStop(1, "rgba(" + accent2 + ", .45)");
+        ctx.fillStyle = gradient;
+
+        for (let i = 0; i < barCount; i += 1) {
+          let value = 0;
+          if (data && binCount && playing) {
+            const startRatio = Math.pow(i / barCount, 1.7);
+            const endRatio = Math.pow((i + 1) / barCount, 1.7);
+            const start = Math.floor(startRatio * binCount * 0.72);
+            const end = Math.max(start + 1, Math.floor(endRatio * binCount * 0.72));
+            let sum = 0;
+            let count = 0;
+            for (let bin = start; bin < end && bin < binCount; bin += 1) {
+              sum += data[bin];
+              count += 1;
+            }
+            value = count ? (sum / count) / 255 : 0;
+            value = Math.pow(value, 1.12);
+          } else {
+            value = 0.075 + 0.05 * Math.sin(idleTime * 1.5 + i * 0.42) +
+              0.03 * Math.sin(idleTime * 2.7 + i * 0.17);
+            value = Math.max(0.03, value);
+          }
+          const barHeight = Math.max(2, value * (height - 6));
+          const x = i * (barWidth + gap) + gap / 2;
+          const y = height - barHeight;
+          const radius = Math.min(barWidth / 2, 3);
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(x, y, barWidth, barHeight, radius);
+          } else {
+            ctx.rect(x, y, barWidth, barHeight);
+          }
+          ctx.fill();
+        }
       }
 
       function fxPresetLabel() {
         const preset = FX_PRESETS[state.audioFx.preset];
-        return preset ? preset.label : "自定义";
+        if (preset) return preset.label;
+        const custom = (state.audioFx.customPresets || []).find((item) => item.id === state.audioFx.preset);
+        return custom ? custom.name : "自定义";
+      }
+
+      function applyFxPresetGains(gains) {
+        state.audioFx.gains = gains.slice();
+        persistAudioFx();
+        renderAudioFxPanel();
+        if (state.audioFx.enabled || state.visual.spectrum) ensureAudioFx();
+        applyAudioFx();
+      }
+
+      function saveFxPreset() {
+        const list = Array.isArray(state.audioFx.customPresets) ? state.audioFx.customPresets : [];
+        if (list.length >= 8) {
+          toast("最多保存 8 个自定义预设", { duration: 2000 });
+          return;
+        }
+        let number = 1;
+        for (const item of list) {
+          const match = /^自定义\s*(\d+)$/.exec(item.name);
+          if (match) number = Math.max(number, Number(match[1]) + 1);
+        }
+        const preset = {
+          id: "u" + Date.now().toString(36),
+          name: "自定义 " + number,
+          gains: (state.audioFx.gains || []).slice()
+        };
+        list.push(preset);
+        state.audioFx.customPresets = list;
+        state.audioFx.preset = preset.id;
+        persistAudioFx();
+        renderFxPresetChips();
+        renderAudioFxPanel();
+        toast("已保存「" + preset.name + "」", { duration: 1800 });
+      }
+
+      function deleteFxPreset(id) {
+        const list = Array.isArray(state.audioFx.customPresets) ? state.audioFx.customPresets : [];
+        const target = list.find((item) => item.id === id);
+        if (!target) return;
+        state.audioFx.customPresets = list.filter((item) => item.id !== id);
+        if (state.audioFx.preset === id) state.audioFx.preset = "custom";
+        persistAudioFx();
+        renderFxPresetChips();
+        renderAudioFxPanel();
+        toast("已删除「" + target.name + "」", { duration: 1600 });
+      }
+
+      function renderFxPresetChips() {
+        if (!el.fxPresets) return;
+        el.fxPresets.textContent = "";
+        const appendChip = (id, label, gains, custom) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "fx-preset";
+          button.dataset.preset = id;
+          button.textContent = label;
+          button.addEventListener("click", () => {
+            state.audioFx.preset = id;
+            applyFxPresetGains(gains);
+          });
+          if (!custom) {
+            el.fxPresets.appendChild(button);
+            return;
+          }
+          const item = document.createElement("div");
+          item.className = "fx-preset-item";
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "fx-preset-del";
+          remove.textContent = "×";
+          remove.title = "删除预设";
+          remove.setAttribute("aria-label", "删除预设 " + label);
+          remove.addEventListener("click", (event) => {
+            event.stopPropagation();
+            deleteFxPreset(id);
+          });
+          item.append(button, remove);
+          el.fxPresets.appendChild(item);
+        };
+        for (const [id, preset] of Object.entries(FX_PRESETS)) {
+          appendChip(id, preset.label, preset.gains, false);
+        }
+        for (const preset of state.audioFx.customPresets || []) {
+          appendChip(preset.id, preset.name, preset.gains, true);
+        }
       }
 
       function buildAudioFxUi() {
@@ -9542,24 +9925,7 @@
             el.fxEq.appendChild(band);
           });
         }
-        if (el.fxPresets && !el.fxPresets.childElementCount) {
-          for (const [id, preset] of Object.entries(FX_PRESETS)) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "fx-preset";
-            button.dataset.preset = id;
-            button.textContent = preset.label;
-            button.addEventListener("click", () => {
-              state.audioFx.preset = id;
-              state.audioFx.gains = preset.gains.slice();
-              persistAudioFx();
-              renderAudioFxPanel();
-              if (state.audioFx.enabled) ensureAudioFx();
-              applyAudioFx();
-            });
-            el.fxPresets.appendChild(button);
-          }
-        }
+        if (!el.fxPresets.childElementCount) renderFxPresetChips();
       }
 
       function renderAudioFxPanel() {
@@ -9580,10 +9946,14 @@
         if (el.fxTreble) el.fxTreble.value = String(fxState.treble);
         if (el.fxReverb) el.fxReverb.value = String(fxState.reverb);
         if (el.fxComp) el.fxComp.value = String(fxState.compress);
+        if (el.fxWidth) el.fxWidth.value = String(fxState.width);
         if (el.fxBassLabel) el.fxBassLabel.textContent = fxState.bass + " dB";
         if (el.fxTrebleLabel) el.fxTrebleLabel.textContent = fxState.treble + " dB";
         if (el.fxReverbLabel) el.fxReverbLabel.textContent = fxState.reverb + "%";
         if (el.fxCompLabel) el.fxCompLabel.textContent = fxState.compress > 0 ? fxState.compress + "%" : "关闭";
+        if (el.fxWidthLabel) {
+          el.fxWidthLabel.textContent = Number(fxState.width) === 0 ? "单声道" : fxState.width + "%";
+        }
       }
 
       function openFxPanel() {
@@ -11100,6 +11470,11 @@
       });
       el.prevBtn.addEventListener("click", () => skip(-1));
       el.nextBtn.addEventListener("click", () => skip(1));
+      window.desktopTray?.onAction?.((action) => {
+        if (action === "toggle-play") togglePlay();
+        else if (action === "prev") skip(-1);
+        else if (action === "next") skip(1);
+      });
       el.muteBtn.addEventListener("click", toggleMute);
       el.favBtn.addEventListener("click", toggleCollect);
 
@@ -11133,7 +11508,7 @@
           state.audioFx[key] = Number(input.value) || 0;
           persistAudioFx();
           renderAudioFxPanel();
-          if (state.audioFx.enabled) ensureAudioFx();
+          ensureAudioFx();
           applyAudioFx();
         });
       };
@@ -11141,6 +11516,8 @@
       bindFxRange(el.fxTreble, "treble");
       bindFxRange(el.fxReverb, "reverb");
       bindFxRange(el.fxComp, "compress");
+      bindFxRange(el.fxWidth, "width");
+      el.fxPresetSave?.addEventListener("click", saveFxPreset);
       el.fxReset?.addEventListener("click", () => {
         state.audioFx.preset = "flat";
         state.audioFx.gains = FX_PRESETS.flat.gains.slice();
@@ -11148,14 +11525,15 @@
         state.audioFx.treble = 0;
         state.audioFx.reverb = 0;
         state.audioFx.compress = 0;
+        state.audioFx.width = 100;
         persistAudioFx();
         renderAudioFxPanel();
-        if (state.audioFx.enabled) ensureAudioFx();
+        ensureAudioFx();
         applyAudioFx();
         toast("音效已重置", { duration: 1600 });
       });
       document.addEventListener("pointerdown", () => {
-        if (state.audioFx.enabled && audioFx.ctx?.state === "suspended") {
+        if (audioFx.ctx?.state === "suspended") {
           audioFx.ctx.resume().catch(() => { });
         }
       }, { passive: true });
@@ -11167,6 +11545,7 @@
       el.optBlur.addEventListener("click", () => toggleVisual("lyricBlur"));
       el.optProxy.addEventListener("click", toggleProxy);
       el.optGrain.addEventListener("click", () => toggleVisual("grain"));
+      el.optSpectrum?.addEventListener("click", () => toggleVisual("spectrum"));
 
       el.qualityGroup?.addEventListener("click", (event) => {
         const chip = event.target.closest(".quality-chip");

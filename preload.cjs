@@ -27,6 +27,15 @@ contextBridge.exposeInMainWorld("desktopWindow", {
   }
 });
 
+contextBridge.exposeInMainWorld("desktopTray", {
+  update: (status) => ipcRenderer.send("tray:status", status),
+  onAction: (callback) => {
+    const listener = (_event, action) => callback(String(action || ""));
+    ipcRenderer.on("tray:action", listener);
+    return () => ipcRenderer.removeListener("tray:action", listener);
+  }
+});
+
 contextBridge.exposeInMainWorld("desktopLyrics", {
   setEnabled: (enabled) => ipcRenderer.invoke("desktop-lyrics:set-enabled", enabled),
   setLock: (locked) => ipcRenderer.invoke("desktop-lyrics:set-lock", locked),
