@@ -399,6 +399,8 @@ if (!gotLock) {
       : { maximized: false, fullscreen: false };
   });
 
+  ipcMain.handle("app:version", () => app.getVersion());
+
   ipcMain.handle("win-set-mini", (event, enabled, size) => {
     if (!mainWindow || event.sender !== mainWindow.webContents) return false;
     return setMiniMode(!!enabled, size);

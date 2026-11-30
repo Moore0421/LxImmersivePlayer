@@ -4,6 +4,10 @@ contextBridge.exposeInMainWorld("desktopLauncher", {
   openExternal: (url) => ipcRenderer.invoke("open-external", url)
 });
 
+contextBridge.exposeInMainWorld("desktopApp", {
+  version: () => ipcRenderer.invoke("app:version")
+});
+
 contextBridge.exposeInMainWorld("desktopWindow", {
   minimize: () => ipcRenderer.send("win-minimize"),
   toggleMaximize: () => ipcRenderer.invoke("win-toggle-maximize"),
