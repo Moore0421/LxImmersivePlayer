@@ -1293,6 +1293,19 @@
       color: rgba(255, 255, 255, .62);
     }
 
+    .fb-roman {
+      display: block;
+      margin-top: 3px;
+      font-size: .46em;
+      font-weight: 500;
+      font-style: italic;
+      color: rgba(255, 255, 255, .3);
+    }
+
+    .fb-line.active .fb-roman {
+      color: rgba(255, 255, 255, .55);
+    }
+
     body.font-small .fb-line {
       font-size: clamp(15px, 1.7vw, 22px);
     }
@@ -5083,6 +5096,8 @@
         <div class="panel-actions">
           <button class="chip active" id="transBtn" type="button" title="显示 / 隐藏翻译歌词" aria-pressed="true"
             disabled>译</button>
+          <button class="chip" id="romanBtn" type="button" title="显示 / 隐藏音译（罗马音）歌词" aria-pressed="false"
+            disabled>音</button>
         </div>
       </div>
 
@@ -5561,6 +5576,7 @@
         emptyTitle: $("lyricsEmptyTitle"),
         emptySub: $("lyricsEmptySub"),
         transBtn: $("transBtn"),
+        romanBtn: $("romanBtn"),
         wordBadge: $("wordBadge"),
         toast: $("toast"),
         themePanel: $("themePanel"),
@@ -5744,8 +5760,10 @@
         lyrics: [],
         plain: [],
         hasTranslation: false,
+        hasRoman: false,
         wordLevel: false,
         showTranslation: store.get("lx-player-trans") !== "0",
+        showRoman: store.get("lx-player-roman") === "1",
         coverUrl: null,
         seeking: false,
         seekValue: 0,
@@ -6434,6 +6452,7 @@
         state.lyrics = [];
         state.plain = [];
         state.hasTranslation = false;
+        state.hasRoman = false;
         state.wordLevel = false;
         state.sseLyric = null;
         clearTimeout(sseLyricTimer);
@@ -6612,6 +6631,9 @@
         el.transBtn.disabled = !state.hasTranslation;
         el.transBtn.classList.toggle("active", state.hasTranslation && state.showTranslation);
         el.transBtn.setAttribute("aria-pressed", state.hasTranslation && state.showTranslation ? "true" : "false");
+        el.romanBtn.disabled = !state.hasRoman;
+        el.romanBtn.classList.toggle("active", state.hasRoman && state.showRoman);
+        el.romanBtn.setAttribute("aria-pressed", state.hasRoman && state.showRoman ? "true" : "false");
       }
 
       function setConnected(connected) {
@@ -7472,6 +7494,7 @@
         state.lyrics = built.lines;
         state.plain = built.plain;
         state.hasTranslation = built.hasTranslation;
+        state.hasRoman = built.hasRoman;
         state.wordLevel = built.wordLevel;
         renderBadges();
 
@@ -7597,9 +7620,12 @@
         if (!state.lyrics.length) return;
         if (amllPlayer) {
           try {
-            const lines = state.showTranslation
-              ? state.lyrics
-              : state.lyrics.map((line) => Object.assign({}, line, { translatedLyric: "" }));
+            const lines = state.lyrics.map((line) => {
+              const copy = Object.assign({}, line);
+              if (!state.showTranslation) copy.translatedLyric = "";
+              if (!state.showRoman) copy.romanLyric = "";
+              return copy;
+            });
             syncAMLLPlayback();
             el.mount.style.display = "";
             amllPlayer.setLyricLines(lines, estimateMs());
@@ -7902,7 +7928,8 @@
           .map((line) => ({
             time: line.startTime,
             text: line.words.map((w) => w.word).join("").replace(/\s+/g, " ").trim(),
-            trans: line.translatedLyric
+            trans: line.translatedLyric,
+            roman: line.romanLyric
           }))
           .filter((item) => item.text);
 
@@ -7910,7 +7937,8 @@
           lines,
           plain,
           wordLevel: hasWordTags,
-          hasTranslation: lines.some((line) => !!line.translatedLyric)
+          hasTranslation: lines.some((line) => !!line.translatedLyric),
+          hasRoman: lines.some((line) => !!line.romanLyric)
         };
       }
 
@@ -7935,6 +7963,12 @@
             trans.className = "fb-trans";
             trans.textContent = item.trans;
             line.appendChild(trans);
+          }
+          if (state.showRoman && item.roman) {
+            const roman = document.createElement("span");
+            roman.className = "fb-roman";
+            roman.textContent = item.roman;
+            line.appendChild(roman);
           }
           line.addEventListener("click", () => commitSeek(item.time / 1000));
           fragment.appendChild(line);
@@ -8492,6 +8526,14 @@
         if (!state.hasTranslation) return;
         state.showTranslation = !state.showTranslation;
         store.set("lx-player-trans", state.showTranslation ? "1" : "0");
+        renderBadges();
+        applyLyrics(true);
+      });
+
+      el.romanBtn.addEventListener("click", () => {
+        if (!state.hasRoman) return;
+        state.showRoman = !state.showRoman;
+        store.set("lx-player-roman", state.showRoman ? "1" : "0");
         renderBadges();
         applyLyrics(true);
       });
@@ -9578,6 +9620,7 @@
         state.playbackRate = 1;
         state.collect = isLocalFavorite(data.track);
         state.hasTranslation = false;
+        state.hasRoman = false;
         state.wordLevel = false;
         state.lyricsLoaded = false;
         state.lyricsSongName = "";
