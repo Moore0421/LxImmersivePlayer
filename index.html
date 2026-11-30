@@ -1306,6 +1306,64 @@
       color: rgba(255, 255, 255, .55);
     }
 
+    .lyric-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lyric-offset {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-faint);
+    }
+
+    .lyric-offset button {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .05);
+      color: rgba(255, 255, 255, .7);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .lyric-offset button:hover {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+
+    .lyric-offset #lyricOffsetValue {
+      min-width: 36px;
+      text-align: center;
+      color: var(--text-dim);
+    }
+
+    .lyric-source-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .045);
+      color: rgba(255, 255, 255, .6);
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .lyric-source-btn:hover {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+    }
+
     body.font-small .fb-line {
       font-size: clamp(15px, 1.7vw, 22px);
     }
@@ -6926,6 +6984,16 @@
         </div>
       </div>
 
+      <div class="lyric-tools">
+        <div class="lyric-offset">
+          <span>歌词偏移</span>
+          <button id="lyricOffsetMinus" type="button" aria-label="歌词提前 0.5 秒">−</button>
+          <span id="lyricOffsetValue">0.0s</span>
+          <button id="lyricOffsetPlus" type="button" aria-label="歌词延后 0.5 秒">+</button>
+        </div>
+        <button class="lyric-source-btn" id="lyricSourceBtn" type="button" title="尝试其他平台的歌词">歌词换源</button>
+      </div>
+
       <div class="panel-foot">
         <span>歌词渲染 <a href="https://github.com/amll-dev/applemusic-like-lyrics" target="_blank"
             rel="noopener noreferrer">AMLL</a> · AGPL-3.0</span>
@@ -7012,6 +7080,28 @@
           <button class="quality-chip" type="button" data-quality="320k">320k</button>
           <button class="quality-chip" type="button" data-quality="flac">FLAC</button>
           <button class="quality-chip" type="button" data-quality="flac24bit">24bit</button>
+        </div>
+        <div class="option-row">
+          <div class="option-text"><span>播放速度</span><small>仅应用内播放生效</small></div>
+        </div>
+        <div class="quality-group" id="rateGroup">
+          <button class="quality-chip" type="button" data-rate="0.5">0.5x</button>
+          <button class="quality-chip" type="button" data-rate="0.75">0.75x</button>
+          <button class="quality-chip active" type="button" data-rate="1">1x</button>
+          <button class="quality-chip" type="button" data-rate="1.25">1.25x</button>
+          <button class="quality-chip" type="button" data-rate="1.5">1.5x</button>
+          <button class="quality-chip" type="button" data-rate="2">2x</button>
+        </div>
+        <div class="option-row">
+          <div class="option-text"><span>睡眠定时</span><small id="sleepStatus">未启用</small></div>
+        </div>
+        <div class="quality-group" id="sleepGroup">
+          <button class="quality-chip active" type="button" data-sleep="off">关闭</button>
+          <button class="quality-chip" type="button" data-sleep="15">15 分钟</button>
+          <button class="quality-chip" type="button" data-sleep="30">30 分钟</button>
+          <button class="quality-chip" type="button" data-sleep="60">60 分钟</button>
+          <button class="quality-chip" type="button" data-sleep="90">90 分钟</button>
+          <button class="quality-chip" type="button" data-sleep="track">播完本曲</button>
         </div>
         <div class="option-row">
           <div class="option-text"><span>桌面歌词</span><small>透明背景 · 逐字高亮 · 始终置顶</small></div>
@@ -7478,6 +7568,13 @@
         fxComp: $("fxComp"),
         fxCompLabel: $("fxCompLabel"),
         fxReset: $("fxReset"),
+        rateGroup: $("rateGroup"),
+        sleepGroup: $("sleepGroup"),
+        sleepStatus: $("sleepStatus"),
+        lyricOffsetMinus: $("lyricOffsetMinus"),
+        lyricOffsetPlus: $("lyricOffsetPlus"),
+        lyricOffsetValue: $("lyricOffsetValue"),
+        lyricSourceBtn: $("lyricSourceBtn"),
         fsBtn: $("fsBtn"),
         bgCover: $("bgCover"),
         cover: $("cover"),
@@ -7678,6 +7775,16 @@
         progress: 0,
         expectedStartAt: 0,
         playbackRate: 1,
+        localRate: (() => {
+          const value = Number(store.get("lx-player-rate") || "1");
+          return [0.5, 0.75, 1, 1.25, 1.5, 2].includes(value) ? value : 1;
+        })(),
+        lyricOffset: (() => {
+          const value = Number(store.get("lx-player-lyric-offset") || "0");
+          return Number.isFinite(value) ? Math.min(5, Math.max(-5, value)) : 0;
+        })(),
+        lyricSourceRotation: 0,
+        sleepTimer: { mode: "off", endAt: 0, stopAfterTrack: false, minutes: 0 },
         picUrl: "",
         collect: false,
         volume: (() => {
@@ -7996,7 +8103,7 @@
       function syncDesktopLyrics(force) {
         if (!state.desktopLyrics.enabled || !window.desktopLyrics) return;
         const lyrics = Array.isArray(state.lyrics) ? state.lyrics : [];
-        const now = estimateMs();
+        const now = offsetLyricMs(estimateMs());
         let index = -1;
         for (let i = 0; i < lyrics.length; i += 1) {
           if (lyrics[i].startTime <= now) index = i;
@@ -9760,25 +9867,73 @@
         syncDesktopLyrics(true);
       }
 
+      function lyricSourceCandidates(item) {
+        const primary = item.meta?.source || onlineState.source || "";
+        const others = (onlineState.sources || [])
+          .filter((source) => Array.isArray(source.actions) && source.actions.includes("musicSearch"))
+          .map((source) => source.id)
+          .filter((id) => id !== primary);
+        const rotate = others.length ? Math.max(0, Number(state.lyricSourceRotation) || 0) % others.length : 0;
+        const ordered = others.slice(rotate).concat(others.slice(0, rotate));
+        return [primary, ...ordered.slice(0, 3)].filter(Boolean);
+      }
+
+      function pickLyricMatch(list, item) {
+        const normalize = (value) => String(value || "").replace(/[（(].*?[)）]/g, "").trim().toLowerCase();
+        const name = normalize(item.name);
+        const singer = normalize(String(item.singer || "").split(/[、,/&]/)[0]);
+        for (const candidate of list || []) {
+          const cname = normalize(candidate.name);
+          if (!cname || !name) continue;
+          if (!(cname.includes(name) || name.includes(cname))) continue;
+          const csinger = normalize(candidate.singer);
+          if (singer && csinger && !(csinger.includes(singer) || singer.includes(csinger))) continue;
+          return candidate;
+        }
+        return null;
+      }
+
+      async function fetchLyricFromSource(item, source, primary) {
+        try {
+          let target = item;
+          if (!primary) {
+            const search = await window.desktopExtensions.search({
+              source,
+              name: `${item.name} ${item.singer || ""}`.trim(),
+              page: 1,
+              limit: 5
+            });
+            target = pickLyricMatch(search?.list, item);
+            if (!target) return null;
+          }
+          const data = await window.desktopExtensions.resource("musicLyric", {
+            source,
+            musicInfo: extensionMusicInfo(target, source)
+          });
+          if (data && (data.lyric || data.awlyric)) {
+            return {
+              lyric: data.lyric || "",
+              tlyric: data.tlyric || "",
+              rlyric: data.rlyric || "",
+              lxlyric: data.awlyric || data.lxlyric || ""
+            };
+          }
+        } catch (_) { }
+        return null;
+      }
+
       async function fetchLyricData() {
         if (state.localMode && state.localTrack) {
           const item = state.localTrack;
-          const source = item.meta?.source || onlineState.source;
-          if (source && window.desktopExtensions) {
-            try {
-              const data = await window.desktopExtensions.resource("musicLyric", {
-                source,
-                musicInfo: extensionMusicInfo(item, source)
-              });
-              if (data && (data.lyric || data.awlyric)) {
-                return {
-                  lyric: data.lyric || "",
-                  tlyric: data.tlyric || "",
-                  rlyric: data.rlyric || "",
-                  lxlyric: data.awlyric || data.lxlyric || ""
-                };
-              }
-            } catch (_) { }
+          if (!window.desktopExtensions) return null;
+          const sources = lyricSourceCandidates(item);
+          const primarySource = item.meta?.source || onlineState.source;
+          for (const source of sources) {
+            const data = await Promise.race([
+              fetchLyricFromSource(item, source, source === primarySource),
+              delay(10000).then(() => null)
+            ]);
+            if (data) return data;
           }
           return null;
         }
@@ -9879,8 +10034,8 @@
             });
             syncAMLLPlayback();
             el.mount.style.display = "";
-            amllPlayer.setLyricLines(lines, estimateMs());
-            amllPlayer.setCurrentTime(estimateMs(), true);
+            amllPlayer.setLyricLines(lines, offsetLyricMs(estimateMs()));
+            amllPlayer.setCurrentTime(offsetLyricMs(estimateMs()), true);
             syncAMLLPlayback();
             el.mount.classList.add("ready");
             el.fallback.classList.remove("show");
@@ -10221,7 +10376,7 @@
             roman.textContent = item.roman;
             line.appendChild(roman);
           }
-          line.addEventListener("click", () => commitSeek(item.time / 1000));
+          line.addEventListener("click", () => commitSeek(Math.max(0, item.time / 1000 - (Number(state.lyricOffset) || 0))));
           fragment.appendChild(line);
           fbEls.push(line);
         }
@@ -10373,6 +10528,138 @@
         setTimeout(refreshStatus, 650);
       }
 
+      /* ============================================================
+         播放增强：倍速 / 睡眠定时
+         ============================================================ */
+      function updateRateChips() {
+        for (const chip of el.rateGroup?.querySelectorAll(".quality-chip") || []) {
+          chip.classList.toggle("active", Number(chip.dataset.rate) === state.localRate);
+        }
+      }
+
+      function setPlaybackRate(rate, silent) {
+        const value = [0.5, 0.75, 1, 1.25, 1.5, 2].includes(Number(rate)) ? Number(rate) : 1;
+        state.localRate = value;
+        state.playbackRate = value;
+        store.set("lx-player-rate", String(value));
+        clock.base = estimateSec();
+        clock.at = performance.now();
+        clock.rate = value;
+        if (el.onlinePreviewAudio) {
+          try { el.onlinePreviewAudio.playbackRate = value; } catch (_) { }
+        }
+        updateRateChips();
+        if (!silent) toast(`播放速度：${value}x`, { duration: 1400 });
+      }
+
+      let sleepTicker = null;
+
+      function updateSleepChips() {
+        const timer = state.sleepTimer;
+        for (const chip of el.sleepGroup?.querySelectorAll(".quality-chip") || []) {
+          const mode = chip.dataset.sleep;
+          let active = false;
+          if (mode === "off") active = timer.mode === "off";
+          else if (mode === "track") active = timer.mode === "track";
+          else active = timer.mode === "timer" && Number(timer.minutes) === Number(mode);
+          chip.classList.toggle("active", active);
+        }
+        if (!el.sleepStatus) return;
+        if (timer.mode === "timer") {
+          const remain = Math.max(0, timer.endAt - Date.now());
+          const total = Math.ceil(remain / 1000);
+          el.sleepStatus.textContent = `剩余 ${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+        } else if (timer.mode === "track") {
+          el.sleepStatus.textContent = "本曲结束后停止";
+        } else {
+          el.sleepStatus.textContent = "未启用";
+        }
+      }
+
+      function clearSleepTicker() {
+        clearInterval(sleepTicker);
+        sleepTicker = null;
+      }
+
+      function setSleepMode(mode) {
+        clearSleepTicker();
+        if (mode === "off") {
+          state.sleepTimer = { mode: "off", endAt: 0, stopAfterTrack: false, minutes: 0 };
+          updateSleepChips();
+          toast("睡眠定时已关闭", { duration: 1500 });
+          return;
+        }
+        if (mode === "track") {
+          state.sleepTimer = { mode: "track", endAt: 0, stopAfterTrack: true, minutes: 0 };
+          updateSleepChips();
+          toast("将在本曲结束后停止播放", { duration: 2000 });
+          return;
+        }
+        const minutes = Number(mode) || 30;
+        state.sleepTimer = { mode: "timer", endAt: Date.now() + minutes * 60000, stopAfterTrack: false, minutes };
+        updateSleepChips();
+        sleepTicker = setInterval(() => {
+          updateSleepChips();
+          if (state.sleepTimer.mode === "timer" && Date.now() >= state.sleepTimer.endAt) {
+            clearSleepTicker();
+            void fadeOutAndPause();
+          }
+        }, 1000);
+        toast(`将在 ${minutes} 分钟后停止播放`, { duration: 2000 });
+      }
+
+      async function fadeOutAndPause() {
+        const audio = el.onlinePreviewAudio;
+        const base = clamp((Number(state.volume) || 100) / 100, 0, 1);
+        if (state.localMode && audio) {
+          const steps = 20;
+          for (let i = steps; i >= 0; i -= 1) {
+            if (!state.localMode) break;
+            try { audio.volume = base * (i / steps); } catch (_) { }
+            await delay(80);
+          }
+          try { audio.pause(); } catch (_) { }
+          try { audio.volume = base; } catch (_) { }
+          state.status = "paused";
+          clock.playing = false;
+          renderMeta();
+          renderTransport();
+          syncAMLLPlayback();
+          updateMediaSession();
+          saveResumeState(true);
+        } else {
+          await control("pause");
+        }
+        state.sleepTimer = { mode: "off", endAt: 0, stopAfterTrack: false, minutes: 0 };
+        updateSleepChips();
+        toast("睡眠定时结束，已暂停播放", { duration: 3000 });
+      }
+
+      /* ============================================================
+         歌词偏移
+         ============================================================ */
+      function offsetLyricMs(ms) {
+        return ms + (Number(state.lyricOffset) || 0) * 1000;
+      }
+
+      function updateLyricOffsetUI() {
+        if (!el.lyricOffsetValue) return;
+        const value = Number(state.lyricOffset) || 0;
+        el.lyricOffsetValue.textContent = (value > 0 ? "+" : "") + value.toFixed(1) + "s";
+      }
+
+      function setLyricOffset(value, silent) {
+        const next = Math.min(5, Math.max(-5, Math.round((Number(value) || 0) * 2) / 2));
+        state.lyricOffset = next;
+        store.set("lx-player-lyric-offset", String(next));
+        updateLyricOffsetUI();
+        if (amllPlayer && state.lyrics.length) {
+          try { amllPlayer.setCurrentTime(offsetLyricMs(estimateMs()), true); } catch (_) { }
+        }
+        syncDesktopLyrics(true);
+        if (!silent) toast(`歌词偏移 ${next > 0 ? "+" : ""}${next.toFixed(1)}s`, { duration: 1200 });
+      }
+
       function toggleMute() {
         state.mute = !state.mute;
         store.set("lx-player-mute", state.mute ? "1" : "0");
@@ -10517,23 +10804,24 @@
         const dt = Math.min(100, Math.max(0, now - lastFrame));
         lastFrame = now;
 
-        const ms = state.seeking ? state.seekValue * 1000 : estimateMs();
-        updateProgressUI(ms);
+        const posMs = state.seeking ? state.seekValue * 1000 : estimateMs();
+        updateProgressUI(posMs);
+        const lyricMs = offsetLyricMs(posMs);
 
         if (amllPlayer && state.lyrics.length && el.mount.classList.contains("ready")) {
           try {
             if (state.seeking) {
-              amllPlayer.setCurrentTime(ms, true);
+              amllPlayer.setCurrentTime(lyricMs, true);
             } else if (state.forceSeek) {
               state.forceSeek = false;
-              amllPlayer.setCurrentTime(ms, true);
+              amllPlayer.setCurrentTime(lyricMs, true);
             } else {
-              amllPlayer.setCurrentTime(ms);
+              amllPlayer.setCurrentTime(lyricMs);
             }
             amllPlayer.update(dt);
           } catch (_) { }
         } else if (!amllPlayer && state.plain.length && el.fallback.classList.contains("show")) {
-          updateFallback(ms);
+          updateFallback(lyricMs);
         }
 
         if (now - lastPosMeta > 2500) {
@@ -10629,6 +10917,29 @@
          ============================================================ */
       el.playBtn.addEventListener("click", togglePlay);
       el.playModeBtn?.addEventListener("click", cyclePlayMode);
+      el.rateGroup?.addEventListener("click", (event) => {
+        const chip = event.target.closest(".quality-chip");
+        if (!chip) return;
+        setPlaybackRate(Number(chip.dataset.rate));
+      });
+      el.sleepGroup?.addEventListener("click", (event) => {
+        const chip = event.target.closest(".quality-chip");
+        if (!chip) return;
+        setSleepMode(chip.dataset.sleep);
+      });
+      el.lyricOffsetMinus?.addEventListener("click", () => setLyricOffset((Number(state.lyricOffset) || 0) - 0.5));
+      el.lyricOffsetPlus?.addEventListener("click", () => setLyricOffset((Number(state.lyricOffset) || 0) + 0.5));
+      el.lyricSourceBtn?.addEventListener("click", () => {
+        if (!state.localMode) {
+          toast("仅应用内播放支持歌词换源", { duration: 2000 });
+          return;
+        }
+        state.lyricSourceRotation = (Number(state.lyricSourceRotation) || 0) + 1;
+        state.lyricsLoaded = false;
+        state.loadingKey = "";
+        void loadLyrics();
+        toast("正在尝试其他平台的歌词…", { loading: true, sticky: true });
+      });
       el.prevBtn.addEventListener("click", () => skip(-1));
       el.nextBtn.addEventListener("click", () => skip(1));
       el.muteBtn.addEventListener("click", toggleMute);
@@ -11102,17 +11413,36 @@
       }
 
       function renderOnlineSources() {
+        const previousSearchSource = onlineState.source;
         onlineState.source = renderSourceButtons(
           el.onlineSourceTabs,
           "musicSearch",
           "kg",
-          onlineState.source,
+          previousSearchSource,
           (id) => {
             onlineState.source = id;
             saveOnlineView();
             if (el.onlineQuery && el.onlineQuery.value.trim()) void runOnlineSearch();
           }
         );
+        if (el.onlineSourceTabs) {
+          const allButton = document.createElement("button");
+          allButton.type = "button";
+          allButton.className = "online-source-btn";
+          allButton.dataset.source = "all";
+          allButton.textContent = "全部";
+          allButton.addEventListener("click", () => {
+            setActiveSourceButton(el.onlineSourceTabs, "all");
+            onlineState.source = "all";
+            saveOnlineView();
+            if (el.onlineQuery && el.onlineQuery.value.trim()) void runOnlineSearch();
+          });
+          el.onlineSourceTabs.insertBefore(allButton, el.onlineSourceTabs.firstChild);
+          if (previousSearchSource === "all") {
+            onlineState.source = "all";
+            setActiveSourceButton(el.onlineSourceTabs, "all");
+          }
+        }
         playlistView.source = renderSourceButtons(
           el.playlistSourceTabs,
           "songlist",
@@ -11215,7 +11545,9 @@
           titleRow.appendChild(name);
           const sub = document.createElement("div");
           sub.className = "online-result-sub";
-          const parts = [item.singer || "未知歌手"];
+          const parts = [];
+          if (onlineState.source === "all" && item.meta?.source) parts.push(onlineSourceName(item.meta.source));
+          parts.push(item.singer || "未知歌手");
           if (item.meta?.albumName) parts.push(item.meta.albumName);
           if (item.interval) parts.push(item.interval);
           sub.textContent = parts.join(" · ");
@@ -11433,7 +11765,9 @@
           titleRow.appendChild(name);
           const sub = document.createElement("div");
           sub.className = "online-result-sub";
-          const parts = [item.singer || "未知歌手"];
+          const parts = [];
+          if (onlineState.source === "all" && item.meta?.source) parts.push(onlineSourceName(item.meta.source));
+          parts.push(item.singer || "未知歌手");
           if (item.meta?.albumName) parts.push(item.meta.albumName);
           if (item.interval) parts.push(item.interval);
           sub.textContent = parts.join(" · ");
@@ -11931,7 +12265,7 @@
         state.duration = duration;
         state.progress = progress;
         state.status = "paused";
-        state.playbackRate = 1;
+        state.playbackRate = state.localRate;
         state.collect = isLocalFavorite(data.track);
         state.hasTranslation = false;
         state.hasRoman = false;
@@ -12300,7 +12634,7 @@
           state.duration = parseIntervalToSeconds(item.interval);
           state.progress = 0;
           state.status = opts.resumePlay === false ? "paused" : "playing";
-          state.playbackRate = 1;
+          state.playbackRate = state.localRate;
           state.collect = isLocalFavorite(item);
           state.hasTranslation = false;
           state.wordLevel = false;
@@ -12326,6 +12660,7 @@
           audio.src = result.url;
           audio.volume = clamp((Number(state.volume) || 100) / 100, 0, 1);
           audio.muted = state.mute;
+          try { audio.playbackRate = state.localRate; } catch (_) { }
 
           const resumeAt = Math.max(0, Number(opts.resumeAt) || 0);
           state.expectedStartAt = resumeAt;
@@ -12439,21 +12774,52 @@
         onlineState.query = query;
         onlineState.loading = true;
         const token = ++onlineState.searchToken;
+        const aggregate = onlineState.source === "all";
         if (el.onlineSearchBtn) el.onlineSearchBtn.disabled = true;
-        setOnlineStatus(`正在搜索「${query}」… · ${onlineSourceName(onlineState.source)}`);
+        setOnlineStatus(aggregate ? `正在聚合搜索「${query}」…` : `正在搜索「${query}」… · ${onlineSourceName(onlineState.source)}`);
         renderOnlineResults();
 
         try {
-          const result = await window.desktopExtensions.search({
-            source: onlineState.source,
-            name: query,
-            page: 1,
-            limit: 30
-          });
-          if (token !== onlineState.searchToken) return;
-          onlineState.results = Array.isArray(result?.list) ? result.list : [];
-          onlineState.total = Number(result?.total) || onlineState.results.length;
-          setOnlineStatus(`共 ${onlineState.total} 条结果 · ${onlineSourceName(onlineState.source)}`);
+          if (aggregate) {
+            const platformIds = (onlineState.sources || [])
+              .filter((source) => Array.isArray(source.actions) && source.actions.includes("musicSearch"))
+              .map((source) => source.id);
+            if (!platformIds.length) throw new Error("没有可用于搜索的平台");
+            const settled = await Promise.allSettled(platformIds.map((source) => Promise.race([
+              window.desktopExtensions.search({ source, name: query, page: 1, limit: 10 }),
+              delay(12000).then(() => ({ list: [] }))
+            ])));
+            const lists = settled
+              .filter((item) => item.status === "fulfilled" && item.value)
+              .map((item) => (Array.isArray(item.value.list) ? item.value.list : []));
+            const merged = [];
+            const seen = new Set();
+            for (let index = 0; index < 10; index += 1) {
+              for (const list of lists) {
+                const entry = list[index];
+                if (!entry) continue;
+                const dedupeKey = `${String(entry.name || "").toLowerCase()}|${String(entry.singer || "").toLowerCase()}`;
+                if (seen.has(dedupeKey)) continue;
+                seen.add(dedupeKey);
+                merged.push(entry);
+              }
+            }
+            if (token !== onlineState.searchToken) return;
+            onlineState.results = merged;
+            onlineState.total = merged.length;
+            setOnlineStatus(`聚合搜索 · ${lists.length} 个平台 · ${merged.length} 条结果`);
+          } else {
+            const result = await window.desktopExtensions.search({
+              source: onlineState.source,
+              name: query,
+              page: 1,
+              limit: 30
+            });
+            if (token !== onlineState.searchToken) return;
+            onlineState.results = Array.isArray(result?.list) ? result.list : [];
+            onlineState.total = Number(result?.total) || onlineState.results.length;
+            setOnlineStatus(`共 ${onlineState.total} 条结果 · ${onlineSourceName(onlineState.source)}`);
+          }
           renderOnlineResults();
           saveOnlineView(true);
         } catch (error) {
@@ -12918,6 +13284,19 @@
             if (el.onlinePreviewToggle) el.onlinePreviewToggle.textContent = "播放";
             if (el.onlinePreviewFill) el.onlinePreviewFill.style.width = "100%";
             if (!state.localMode) return;
+            if (state.sleepTimer.stopAfterTrack) {
+              state.sleepTimer = { mode: "off", endAt: 0, stopAfterTrack: false, minutes: 0 };
+              updateSleepChips();
+              try { audio.pause(); } catch (_) { }
+              state.status = "stoped";
+              renderMeta();
+              renderTransport();
+              syncAMLLPlayback();
+              updateMediaSession();
+              saveResumeState(true);
+              toast("睡眠定时：本曲结束，已停止播放", { duration: 3000 });
+              return;
+            }
             if (state.playMode === "single") {
               try { audio.currentTime = 0; } catch (_) { }
               void audio.play().catch(() => { });
@@ -12977,6 +13356,9 @@
       applyVisualOptions();
       updateQualityChips();
       updatePlayModeButton();
+      updateRateChips();
+      updateSleepChips();
+      updateLyricOffsetUI();
       void loadAboutVersion();
       buildAudioFxUi();
       renderAudioFxPanel();
