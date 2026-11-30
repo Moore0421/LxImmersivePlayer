@@ -1,6 +1,6 @@
 {
   "name": "lx-immersive-player",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "private": true,
   "description": "洛雪沉浸播放器 Electron 单文件便携版",
   "main": "main.cjs",
