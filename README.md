@@ -31,7 +31,7 @@
 
 | 文件                              | 用途                    |
 | ------------------------------- | --------------------- |
-| `LxImmersivePlayer-1.1.7.exe`   | 播放器主程序（单文件便携版）        |
+| `LxImmersivePlayer-1.1.8.exe`   | 播放器主程序（单文件便携版）        |
 | `LxImmersivePlayerLauncher.exe` | 启动器，自动启动同目录中版本号最高的播放器 |
 
 使用建议：
@@ -289,6 +289,11 @@ node node_modules/electron/install.js
 
 ## 版本记录
 
+### 1.1.8
+
+- 修复恢复上次播放后切换下一首时，新歌从旧进度开始播放的问题。
+- 换歌前先清空旧媒体源，确保每首歌都从 0 开始（即使音源对两首歌返回了相同地址）。
+
 ### 1.1.7
 
 - 歌词面板新增「音」按钮：一键显示 / 隐藏音译（罗马音）歌词。
@@ -381,7 +386,7 @@ $env:CSC_IDENTITY_AUTO_DISCOVERY="false"
 npm run dist
 ```
 
-输出：`dist/LxImmersivePlayer-1.1.7.exe`
+输出：`dist/LxImmersivePlayer-1.1.8.exe`
 
 ### 构建启动器
 
