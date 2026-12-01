@@ -31,12 +31,12 @@
 
 | 文件                              | 用途                    |
 | ------------------------------- | --------------------- |
-| `LxImmersivePlayer-1.4.5.exe`   | Windows x64 单文件便携版 |
-| `LxImmersivePlayer-1.4.5-arm64.exe` | Windows arm64 单文件便携版 |
-| `LxImmersivePlayer-1.4.5.AppImage` | Linux x64 便携版 |
-| `LxImmersivePlayer-1.4.5-arm64.AppImage` | Linux arm64 便携版 |
-| `LxImmersivePlayer-1.4.5-mac.zip` | macOS x64 .app 压缩包（未签名） |
-| `LxImmersivePlayer-1.4.5-arm64-mac.zip` | macOS arm64 .app 压缩包（未签名） |
+| `LxImmersivePlayer-1.3.5.exe`   | Windows x64 单文件便携版 |
+| `LxImmersivePlayer-1.3.5-arm64.exe` | Windows arm64 单文件便携版 |
+| `LxImmersivePlayer-1.3.5.AppImage` | Linux x64 便携版 |
+| `LxImmersivePlayer-1.3.5-arm64.AppImage` | Linux arm64 便携版 |
+| `LxImmersivePlayer-1.3.5-mac.zip` | macOS x64 .app 压缩包（未签名） |
+| `LxImmersivePlayer-1.3.5-arm64-mac.zip` | macOS arm64 .app 压缩包（未签名） |
 | `LxImmersivePlayerLauncher.exe` | Windows 启动器，自动启动同目录中版本号最高的播放器 |
 
 使用建议：
@@ -334,7 +334,7 @@ $env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"
 node node_modules/electron/install.js
 ```
 
-### 前端代码组件化评估（1.4.5）
+### 前端代码组件化评估（1.3.5）
 
 当前 `index.html` 约 1.6 万行，主要由单文件 CSS、HTML 与一个大型 IIFE 组成。评估结论：
 
@@ -346,7 +346,7 @@ node node_modules/electron/install.js
 
 ### 跨平台与多架构兼容性（1.3.4 评估）
 
-1.4.5 已提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64。Linux / macOS 产物由 GitHub Actions 在对应平台构建；macOS 包未签名，首次打开需右键 → 打开。以下为已知注意事项：
+1.3.5 已提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64。Linux / macOS 产物由 GitHub Actions 在对应平台构建；macOS 包未签名，首次打开需右键 → 打开。以下为已知注意事项：
 
 - **主体代码可移植**：主进程、扩展宿主、音源宿主、媒体代理和渲染层均为纯 JavaScript，没有原生 node 模块；x64 与 arm64 可直接用对应 Electron 架构打包。
 - **Windows 专属代码**：DWM 圆角通过 PowerShell 调用 Win32 API（已用 `process.platform === "win32"` 保护）；洛雪路径探测依赖 PowerShell / 注册表（目前未自动调用）；启动器 `LxImmersivePlayerLauncher.exe` 为 Windows C# 程序；`portable` 目标与 `.ico` 图标仅适用于 Windows。
@@ -358,7 +358,7 @@ node node_modules/electron/install.js
 
 ## 版本记录
 
-### 1.4.5
+### 1.3.5
 
 - 启动时提前应用浅色主题背景，消除深色到浅色的闪屏。
 - 音效自动播放改为可开关（音效面板 → 启用音效时自动播放），默认关闭。
@@ -521,7 +521,7 @@ $env:CSC_IDENTITY_AUTO_DISCOVERY="false"
 npm run dist
 ```
 
-输出：`dist/LxImmersivePlayer-1.4.5.exe`
+输出：`dist/LxImmersivePlayer-1.3.5.exe`
 
 ### 构建启动器
 
