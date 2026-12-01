@@ -4,7 +4,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("lx-player-color-mode") || "system";
+        const light = mode === "light" ||
+          (mode === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
+        if (light) document.documentElement.classList.add("theme-light-early");
+      } catch (_) { }
+    })();
+  </script>
   <title>洛雪音乐 · 沉浸播放器</title>
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6b9d'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23g)'/%3E%3Cpath d='M64 30v28.5a12 12 0 1 1-6-10.4V36l-18 4v22.5a12 12 0 1 1-6-10.4V34z' fill='%23fff'/%3E%3C/svg%3E">
@@ -7802,6 +7812,13 @@
     }
 
     /* ---------------- 音效扩展 / 频谱 ---------------- */
+    .fx-autoplay {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      border-bottom: 0;
+    }
+
     .fx-label-actions {
       display: inline-flex;
       align-items: center;
@@ -8167,6 +8184,32 @@
     }
 
     /* ---------------- 浅色主题 ---------------- */
+    html.theme-light-early {
+      background: #f2f0f6;
+      color-scheme: light;
+    }
+
+    html.theme-light-early body {
+      background: #f2f0f6;
+    }
+
+    html.theme-light-early .bg {
+      background:
+        radial-gradient(1100px 760px at 18% -5%, rgba(var(--accent-2-rgb), .12), transparent 62%),
+        radial-gradient(950px 720px at 92% 105%, rgba(var(--accent-rgb), .1), transparent 62%),
+        #f2f0f6;
+    }
+
+    html.theme-light-early .bg-vignette {
+      background:
+        radial-gradient(ellipse at 50% 46%, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .3) 66%, rgba(240, 238, 246, .55) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, .45), transparent 30%, transparent 70%, rgba(240, 238, 246, .5));
+    }
+
+    html.theme-light-early .bg-cover {
+      opacity: .12;
+    }
+
     body.theme-light {
       --text: #1c1c24;
       --text-dim: rgba(28, 28, 36, .66);
@@ -8263,6 +8306,10 @@
     body.theme-light .amll-mount {
       --amll-lp-color: #1d1d26;
       --amll-lp-hover-bg-color: rgba(0, 0, 0, .05);
+    }
+
+    body.theme-light .fx-panel input[type="range"] {
+      color-scheme: light;
     }
 
     body.theme-light .lyrics-panel,
@@ -8735,6 +8782,69 @@
       background: #fff;
       border: 2px solid rgb(var(--accent-rgb));
       box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18);
+    }
+
+    body.theme-light .fx-range input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg,
+          rgb(var(--accent-rgb)) 0 var(--fx-fill, 50%),
+          rgba(20, 20, 30, .16) var(--fx-fill, 50%) 100%);
+      outline: none;
+    }
+
+    body.theme-light .fx-range input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid rgb(var(--accent-rgb));
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .16), 0 2px 8px rgba(40, 30, 70, .22);
+      cursor: pointer;
+    }
+
+    body.theme-light .fx-range input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid rgb(var(--accent-rgb));
+    }
+
+    body.theme-light .fx-band input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 6px;
+      height: 108px;
+      border-radius: 999px;
+      background: linear-gradient(to top,
+          rgb(var(--accent-rgb)) 0 var(--fx-fill, 50%),
+          rgba(20, 20, 30, .16) var(--fx-fill, 50%) 100%);
+      outline: none;
+    }
+
+    body.theme-light .fx-band input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-left: -4px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid rgb(var(--accent-rgb));
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .16), 0 2px 8px rgba(40, 30, 70, .22);
+      cursor: pointer;
+    }
+
+    body.theme-light .fx-band input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid rgb(var(--accent-rgb));
     }
 
     body.theme-light .fx-preset {
@@ -9433,7 +9543,6 @@
         <p>EXTENSION SOURCES · SEARCH</p>
       </div>
       <div class="online-head-actions">
-        <button class="online-ghost" id="onlineOpenFolder" type="button">扩展目录</button>
         <button class="online-ghost online-close" id="onlineClose" type="button" aria-label="关闭在线音乐">×</button>
       </div>
     </header>
@@ -9595,7 +9704,7 @@
         </svg>
       </div>
       <h2 id="aboutTitle">洛雪沉浸播放器</h2>
-      <p class="about-version" id="aboutVersion">v1.3.4</p>
+      <p class="about-version" id="aboutVersion">v1.4.5</p>
       <p class="about-desc">围绕 LX 音源与 Any Listen 扩展打造的沉浸式音乐播放器。</p>
     </div>
     <div class="about-actions">
@@ -9717,6 +9826,11 @@
         <input type="range" id="fxWidth" min="0" max="200" step="5" value="100" aria-label="立体声宽度">
       </div>
     </div>
+    <div class="fx-section option-row fx-autoplay">
+      <div class="option-text"><span>启用音效时自动播放</span><small>关闭时保持当前播放 / 暂停状态</small></div>
+      <button class="switch" id="fxAutoPlayToggle" type="button" role="switch" aria-checked="false"
+        aria-label="启用音效时自动播放"><span></span></button>
+    </div>
     <div class="fx-foot">
       <button class="mini-btn ghost" id="fxReset" type="button">重置音效</button>
       <span>Web Audio 实时处理，不修改原音频文件</span>
@@ -9819,6 +9933,7 @@
         spectrumTopBtn: $("spectrumTopBtn"),
         fxWidth: $("fxWidth"),
         fxWidthLabel: $("fxWidthLabel"),
+        fxAutoPlayToggle: $("fxAutoPlayToggle"),
         fxPresetSave: $("fxPresetSave"),
         fxReset: $("fxReset"),
         rateGroup: $("rateGroup"),
@@ -10166,6 +10281,7 @@
             reverb: 0,
             compress: 0,
             width: 100,
+            autoPlay: false,
             customPresets: []
           };
           const clampFx = (value, min, max) => Math.min(max, Math.max(min, Number(value) || 0));
@@ -10182,6 +10298,7 @@
               defaults.reverb = clampFx(saved.reverb, 0, 100);
               defaults.compress = clampFx(saved.compress, 0, 100);
               defaults.width = saved.width === undefined ? 100 : clampFx(saved.width, 0, 200);
+              if (typeof saved.autoPlay === "boolean") defaults.autoPlay = saved.autoPlay;
               if (Array.isArray(saved.customPresets)) {
                 defaults.customPresets = saved.customPresets
                   .filter((item) => item && typeof item.id === "string" &&
@@ -11482,6 +11599,7 @@
 
       function applyColorMode() {
         const light = state.colorMode === "light" || (state.colorMode === "system" && systemPrefersLight());
+        document.documentElement.classList.remove("theme-light-early");
         document.body.classList.toggle("theme-light", light);
         document.documentElement.style.colorScheme = light ? "light" : "dark";
         for (const button of el.colorModeGroup?.querySelectorAll("button[data-color-mode]") || []) {
@@ -12325,6 +12443,10 @@
           el.fxToggle.classList.toggle("is-on", !!fxState.enabled);
           el.fxToggle.setAttribute("aria-checked", fxState.enabled ? "true" : "false");
         }
+        if (el.fxAutoPlayToggle) {
+          el.fxAutoPlayToggle.classList.toggle("is-on", !!fxState.autoPlay);
+          el.fxAutoPlayToggle.setAttribute("aria-checked", fxState.autoPlay ? "true" : "false");
+        }
         if (el.fxPresetLabel) el.fxPresetLabel.textContent = fxPresetLabel();
         for (const button of el.fxPresets?.querySelectorAll(".fx-preset") || []) {
           button.classList.toggle("active", button.dataset.preset === fxState.preset);
@@ -12345,6 +12467,18 @@
         if (el.fxWidthLabel) {
           el.fxWidthLabel.textContent = Number(fxState.width) === 0 ? "单声道" : fxState.width + "%";
         }
+        for (const input of el.fxPanel?.querySelectorAll('input[type="range"]') || []) {
+          updateFxRangeFill(input);
+        }
+      }
+
+      function updateFxRangeFill(input) {
+        if (!input) return;
+        const min = Number(input.min) || 0;
+        const max = Number(input.max) || 100;
+        const value = Number(input.value) || 0;
+        const percent = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
+        input.style.setProperty("--fx-fill", percent + "%");
       }
 
       function openFxPanel() {
@@ -14099,12 +14233,26 @@
       el.fxClose?.addEventListener("click", closeFxPanel);
       el.fxBackdrop?.addEventListener("click", closeFxPanel);
       el.fxToggle?.addEventListener("click", () => {
-        state.audioFx.enabled = !state.audioFx.enabled;
+        const enabling = !state.audioFx.enabled;
+        state.audioFx.enabled = enabling;
         persistAudioFx();
         renderAudioFxPanel();
-        if (state.audioFx.enabled) ensureAudioFx();
-        applyAudioFx();
-        toast(state.audioFx.enabled ? "音效已开启" : "音效已关闭", { duration: 1600 });
+        if (enabling) {
+          ensureAudioFx();
+          applyAudioFx();
+        } else {
+          applyAudioFx();
+        }
+        if (enabling && state.audioFx.autoPlay && state.status !== "playing" && state.name) {
+          void togglePlay();
+        }
+        toast(enabling ? "音效已开启" : "音效已关闭", { duration: 1600 });
+      });
+      el.fxAutoPlayToggle?.addEventListener("click", () => {
+        state.audioFx.autoPlay = !state.audioFx.autoPlay;
+        persistAudioFx();
+        renderAudioFxPanel();
+        toast(state.audioFx.autoPlay ? "开启音效时将自动播放" : "开启音效时保持当前播放状态", { duration: 1800 });
       });
       const bindFxRange = (input, key) => {
         input?.addEventListener("input", () => {

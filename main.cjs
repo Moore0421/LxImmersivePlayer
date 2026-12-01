@@ -43,6 +43,12 @@ if (!gotLock) {
   let tray = null;
   let isQuitting = false;
   const trayStatus = { title: "", artist: "", playing: false };
+  const thumbIcons = {
+    prev: nativeImage.createFromBuffer(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAARklEQVR42mNgGDRAQ8PgPzImRj3ZBmBVQ6wBONUQMgAmDgIkG4CsmSQDkPnIgCgDcGmmnwuoEgZUiwWqpAOqpUSceYFcAADVuM3idti2HQAAAABJRU5ErkJggg==", "base64")),
+    play: nativeImage.createFromBuffer(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAPUlEQVR42mNgGH5AQ8PgPwhQZABFhsAMINsgdM0gAGJTZADMEKIMwmUA0QbRxAVkhwFFsUBROqAoJdIdAACItYsIiuCCYwAAAABJRU5ErkJggg==", "base64")),
+    pause: nativeImage.createFromBuffer(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAH0lEQVR42mNgGFRAQ8PgPzrGJz5qwKgBowbgMIAcAABNyMJ/NPOVtwAAAABJRU5ErkJggg==", "base64")),
+    next: nativeImage.createFromBuffer(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAARUlEQVR42mNgGDRAQ8PgPzFqkDFWSYoNwGcIUQaAAC6DiDYAlyEkGYBsCEwxyQagG0JfF1AUBhTFAsXpgKKUSFFeIBcAAFIlzeK03TNPAAAAAElFTkSuQmCC", "base64"))
+  };
 
   const configFile = () => path.join(app.getPath("userData"), "config.json");
   const logFile = () => path.join(app.getPath("userData"), "launcher.log");
@@ -326,6 +332,31 @@ if (!gotLock) {
     mainWindow.webContents.send("tray:action", action);
   }
 
+  let thumbarLogged = false;
+  function updateThumbarButtons() {
+    if (process.platform !== "win32" || !mainWindow || mainWindow.isDestroyed()) return;
+    if (typeof mainWindow.setThumbarButtons !== "function") return;
+    try {
+      const success = mainWindow.setThumbarButtons([
+        { tooltip: "上一首", icon: thumbIcons.prev, click: () => sendTrayAction("prev") },
+        {
+          tooltip: trayStatus.playing ? "暂停" : "播放",
+          icon: trayStatus.playing ? thumbIcons.pause : thumbIcons.play,
+          click: () => sendTrayAction("toggle-play")
+        },
+        { tooltip: "下一首", icon: thumbIcons.next, click: () => sendTrayAction("next") }
+      ]);
+      if (!success) {
+        log("setThumbarButtons returned false");
+      } else if (!thumbarLogged) {
+        thumbarLogged = true;
+        log("thumbar buttons set");
+      }
+    } catch (error) {
+      log("setThumbarButtons: " + error.message);
+    }
+  }
+
   function updateTrayMenu() {
     if (!tray) return;
     const visible = !!(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
@@ -345,6 +376,7 @@ if (!gotLock) {
     ]);
     tray.setContextMenu(menu);
     tray.setToolTip(hasTrack ? trackLabel : "洛雪沉浸播放器");
+    updateThumbarButtons();
   }
 
   function createTray() {
@@ -412,6 +444,7 @@ if (!gotLock) {
       mainWindow.webContents.send("win-maximized", mainWindow.isMaximized());
       applyRoundedCorners();
       setTimeout(applyRoundedCorners, 900);
+      updateThumbarButtons();
     });
 
     mainWindow.once("ready-to-show", () => {
