@@ -31,8 +31,13 @@
 
 | 文件                              | 用途                    |
 | ------------------------------- | --------------------- |
-| `LxImmersivePlayer-1.4.5.exe`   | 播放器主程序（Windows x64 单文件便携版） |
-| `LxImmersivePlayerLauncher.exe` | 启动器，自动启动同目录中版本号最高的播放器 |
+| `LxImmersivePlayer-1.4.5.exe`   | Windows x64 单文件便携版 |
+| `LxImmersivePlayer-1.4.5-arm64.exe` | Windows arm64 单文件便携版 |
+| `LxImmersivePlayer-1.4.5.AppImage` | Linux x64 便携版 |
+| `LxImmersivePlayer-1.4.5-arm64.AppImage` | Linux arm64 便携版 |
+| `LxImmersivePlayer-1.4.5-mac.zip` | macOS x64 .app 压缩包（未签名） |
+| `LxImmersivePlayer-1.4.5-arm64-mac.zip` | macOS arm64 .app 压缩包（未签名） |
+| `LxImmersivePlayerLauncher.exe` | Windows 启动器，自动启动同目录中版本号最高的播放器 |
 
 使用建议：
 
@@ -341,13 +346,13 @@ node node_modules/electron/install.js
 
 ### 跨平台与多架构兼容性（1.3.4 评估）
 
-当前版本只发布 Windows x64 便携版，以下为 Linux / macOS 与 arm64 的代码检查结论：
+1.4.5 已提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64。Linux / macOS 产物由 GitHub Actions 在对应平台构建；macOS 包未签名，首次打开需右键 → 打开。以下为已知注意事项：
 
 - **主体代码可移植**：主进程、扩展宿主、音源宿主、媒体代理和渲染层均为纯 JavaScript，没有原生 node 模块；x64 与 arm64 可直接用对应 Electron 架构打包。
 - **Windows 专属代码**：DWM 圆角通过 PowerShell 调用 Win32 API（已用 `process.platform === "win32"` 保护）；洛雪路径探测依赖 PowerShell / 注册表（目前未自动调用）；启动器 `LxImmersivePlayerLauncher.exe` 为 Windows C# 程序；`portable` 目标与 `.ico` 图标仅适用于 Windows。
-- **Linux**：需要新增 AppImage 构建目标与 png 图标；系统托盘依赖桌面环境的 AppIndicator / StatusNotifier 支持；透明桌面歌词和点击穿透依赖合成器，不同桌面环境表现可能不同；`setMovable` 在 Linux 上无效但不影响使用。
-- **macOS**：需要新增 `.app` / dmg 构建目标、`.icns` 图标，并进行签名与公证；无边框、透明歌词窗口、置顶和深浅色跟随系统均可用；部分 Windows 专属窗口参数会被忽略。
-- **后续打包计划**：Linux 使用 AppImage（x64 / arm64），macOS 使用 dmg / zip（x64 / arm64，可选 universal）；需要分别为两个架构安装 Electron 并输出产物，托盘图标和桌面歌词需在各平台做一次真机验证。
+- **Linux**：AppImage x64 / arm64 已由 GitHub Actions 构建；系统托盘依赖桌面环境的 AppIndicator / StatusNotifier 支持；透明桌面歌词和点击穿透依赖合成器，`setMovable` 在 Linux 上无效；尚未在各发行版真机验证。
+- **macOS**：.app zip x64 / arm64 已由 GitHub Actions 构建，使用独立 1024px 图标；当前未签名、未公证，首次打开需右键 → 打开；部分 Windows 专属窗口参数会被忽略。
+- **后续验证**：托盘、桌面歌词、透明窗口、系统主题跟随需要分别在 Linux 桌面环境和 macOS 真机上测试；macOS 正式分发前需申请开发者证书并公证。
 
 ***
 
@@ -359,7 +364,7 @@ node node_modules/electron/install.js
 - 音效自动播放改为可开关（音效面板 → 启用音效时自动播放），默认关闭。
 - 新增 Windows 任务栏预览窗口迷你控制：上一首 / 播放·暂停 / 下一首。
 - 修复浅色音效面板滑块未激活部分变黑：改为浅灰轨道 + 强调色填充与描边滑块。
-- 尝试提供 Windows x64 / arm64、Linux AppImage 与 macOS .app（zip）多平台构建。
+- 提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64 多平台构建；Linux / macOS 由 GitHub Actions 构建。
 - 完成前端代码组件化评估（见开发者信息）。
 
 ### 1.3.4
