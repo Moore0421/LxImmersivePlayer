@@ -2,12 +2,18 @@ name: Desktop multi-platform build
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: "all or mac"
+        required: false
+        default: "all"
 
 permissions:
   contents: write
 
 jobs:
   linux:
+    if: ${{ github.event.inputs.target != 'mac' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +40,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npx electron-builder --mac zip --x64 --arm64 --publish never
+      - run: npx electron-builder --mac zip --x64 --arm64 --publish never --config.mac.icon=build/icon-mac.png
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - uses: softprops/action-gh-release@v2
