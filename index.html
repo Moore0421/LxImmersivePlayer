@@ -2544,6 +2544,28 @@
       display: none;
     }
 
+    body.mini-mode.layout-orb .vol-quick {
+      position: relative;
+    }
+
+    body.mini-mode.layout-orb .vol-popover {
+      left: auto;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: min(200px, calc(100vw - 28px));
+      transform: translateY(6px);
+    }
+
+    body.vol-open.mini-mode.layout-orb .vol-popover {
+      transform: translateY(0);
+    }
+
+    body.mini-mode.layout-orb .vol-popover::after {
+      left: auto;
+      right: 12px;
+      transform: rotate(45deg);
+    }
+
     .quality-group {
       display: flex;
       flex-wrap: wrap;
@@ -2867,7 +2889,7 @@
       width: min(1080px, calc(100vw - 44px));
       z-index: 8;
       display: grid;
-      grid-template-columns: 280px minmax(0, 1fr) 280px;
+      grid-template-columns: 280px minmax(0, 1fr) max-content;
       grid-template-areas: "meta progress controls";
       align-items: center;
       gap: 0 18px;
@@ -2951,6 +2973,22 @@
       margin: 0;
       gap: 14px;
       justify-content: flex-end;
+    }
+
+    body.layout-stage .controls>* {
+      flex: none;
+    }
+
+    body.layout-stage .progress-area {
+      align-self: start;
+    }
+
+    body.layout-stage .spectrum {
+      grid-area: progress;
+      align-self: end;
+      width: 100%;
+      height: 28px;
+      margin: 0;
     }
 
     body.layout-stage .play-btn {
@@ -4814,6 +4852,28 @@
       display: none;
     }
 
+    body.mini-mode.layout-orb .vol-quick {
+      position: relative;
+    }
+
+    body.mini-mode.layout-orb .vol-popover {
+      left: auto;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: min(200px, calc(100vw - 28px));
+      transform: translateY(6px);
+    }
+
+    body.vol-open.mini-mode.layout-orb .vol-popover {
+      transform: translateY(0);
+    }
+
+    body.mini-mode.layout-orb .vol-popover::after {
+      left: auto;
+      right: 12px;
+      transform: rotate(45deg);
+    }
+
     .quality-group {
       display: flex;
       flex-wrap: wrap;
@@ -5137,7 +5197,7 @@
       width: min(1080px, calc(100vw - 44px));
       z-index: 8;
       display: grid;
-      grid-template-columns: 280px minmax(0, 1fr) 280px;
+      grid-template-columns: 280px minmax(0, 1fr) max-content;
       grid-template-areas: "meta progress controls";
       align-items: center;
       gap: 0 18px;
@@ -5221,6 +5281,23 @@
       margin: 0;
       gap: 14px;
       justify-content: flex-end;
+    }
+
+    body.layout-stage .controls>* {
+      flex: none;
+    }
+
+    body.layout-stage .progress-area {
+      align-self: start;
+      transform: translateY(30px);
+    }
+
+    body.layout-stage .spectrum {
+      grid-area: progress;
+      align-self: end;
+      width: 100%;
+      height: 28px;
+      margin: 0;
     }
 
     body.layout-stage .play-btn {
@@ -7562,6 +7639,19 @@
       color: var(--text-faint);
     }
 
+    .online-ext-state {
+      color: var(--text-faint);
+    }
+
+    .online-ext-state.on {
+      color: rgb(var(--accent-rgb));
+      font-weight: 600;
+    }
+
+    .online-ext-state.error {
+      color: #ff9b9b;
+    }
+
     .online-ext-desc {
       margin-top: 8px;
       font-size: 10.5px;
@@ -8308,6 +8398,10 @@
       --amll-lp-hover-bg-color: rgba(0, 0, 0, .05);
     }
 
+    body.theme-light .amll-lyric-player {
+      mix-blend-mode: normal;
+    }
+
     body.theme-light .fx-panel input[type="range"] {
       color-scheme: light;
     }
@@ -8394,6 +8488,14 @@
     body.theme-light .online-ghost:hover {
       background: rgba(255, 255, 255, .95);
       color: #101018;
+    }
+
+    body.theme-light .online-tab.active,
+    body.theme-light .online-source-btn.active {
+      border-color: rgba(var(--accent-rgb), .5);
+      background: rgba(var(--accent-rgb), .16);
+      color: #1c1c24;
+      font-weight: 600;
     }
 
     body.theme-light .win-close:hover {
@@ -8507,6 +8609,54 @@
       color: var(--text-dim);
     }
 
+    body.theme-light .online-ext-meta {
+      color: var(--text-dim);
+    }
+
+    body.theme-light .online-ext-state.on {
+      color: color-mix(in srgb, rgb(var(--accent-rgb)) 62%, #1c1c24);
+    }
+
+    body.theme-light .online-ext-state.error {
+      color: #b3261e;
+    }
+
+    body.theme-light .online-chip {
+      border-color: rgba(var(--accent-rgb), .2);
+      background: rgba(var(--accent-rgb), .08);
+      color: #4f4f58;
+    }
+
+    body.theme-light .online-ext-switch {
+      border-color: rgba(20, 20, 30, .12);
+      background: #fff;
+      color: #55555e;
+    }
+
+    body.theme-light .online-ext-switch:hover {
+      background: #f4f3f9;
+      color: #17171d;
+    }
+
+    body.theme-light .online-ext-switch.on {
+      border-color: rgba(var(--accent-rgb), .42);
+      background: rgba(var(--accent-rgb), .16);
+      color: #1c1c24;
+      font-weight: 600;
+    }
+
+    body.theme-light .online-source-remove {
+      border-color: rgba(198, 40, 40, .24);
+      background: rgba(220, 60, 60, .09);
+      color: #b3261e;
+      font-weight: 500;
+    }
+
+    body.theme-light .online-source-remove:hover {
+      background: rgba(220, 60, 60, .17);
+      color: #8f1d16;
+    }
+
     body.theme-light .online-panel::before,
     body.theme-light .online-panel::after {
       opacity: .6;
@@ -8539,7 +8689,8 @@
       box-shadow: 0 18px 50px rgba(40, 30, 70, .18);
     }
 
-    body.theme-light .layout-card .stage {
+    body.theme-light.layout-card .stage {
+      color: #1c1c24;
       background:
         radial-gradient(60% 60% at 18% 0%, rgba(var(--accent-rgb), .12), transparent 60%),
         linear-gradient(160deg, rgba(255, 255, 255, .9), rgba(246, 245, 251, .92));
@@ -8547,13 +8698,168 @@
       box-shadow: 0 30px 80px rgba(40, 30, 70, .16), inset 0 1px 0 #fff;
     }
 
-    body.theme-light .card-retro .stage,
-    body.theme-light .card-minimal .stage,
-    body.theme-light .card-electronic .stage {
-      background: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(246, 245, 251, .94));
+    body.theme-light.layout-card.card-retro .stage {
+      background:
+        radial-gradient(80% 70% at 16% 0%, rgba(var(--accent-rgb), .14), transparent 64%),
+        linear-gradient(160deg, #fdf6ea, #f3e7d4 72%);
+      border-color: rgba(150, 112, 64, .25);
+      box-shadow: 12px 18px 0 rgba(120, 90, 50, .12), 0 30px 80px rgba(80, 55, 20, .16), inset 0 0 0 1px rgba(150, 112, 64, .08);
     }
 
-    body.theme-light .card-skins .card-skin,
+    body.theme-light.layout-card.card-minimal .stage {
+      background: #f7f7f9;
+      border-color: rgba(20, 20, 30, .08);
+      box-shadow: 0 20px 60px rgba(40, 30, 70, .12);
+    }
+
+    body.theme-light.layout-card.card-electronic .stage {
+      background:
+        linear-gradient(rgba(var(--accent-rgb), .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb), .07) 1px, transparent 1px),
+        radial-gradient(70% 60% at 18% 0%, rgba(var(--accent-rgb), .12), transparent 62%),
+        #f8f9fb;
+      background-size: 26px 26px, 26px 26px, auto, auto;
+      border-color: rgba(var(--accent-rgb), .28);
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .08), 0 24px 70px rgba(40, 30, 70, .14);
+    }
+
+    body.theme-light.layout-card .lyrics-panel {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    body.theme-light.layout-card .song-title,
+    body.theme-light.layout-card .panel-title,
+    body.theme-light.layout-card .lyrics-empty p {
+      color: #1c1c24;
+    }
+
+    body.theme-light.layout-card .song-artist {
+      color: rgba(28, 28, 36, .68);
+    }
+
+    body.theme-light.layout-card .song-album {
+      color: rgba(28, 28, 36, .52);
+    }
+
+    body.theme-light.layout-card .status-line {
+      color: color-mix(in srgb, rgb(var(--accent-rgb)) 62%, #1c1c24);
+    }
+
+    body.theme-light.layout-card .status-line::before,
+    body.theme-light.layout-card .status-line::after {
+      background: rgba(var(--accent-rgb), .45);
+    }
+
+    body.theme-light.layout-card .time-row,
+    body.theme-light.layout-card .vol-value,
+    body.theme-light.layout-card .panel-foot {
+      color: rgba(28, 28, 36, .5);
+    }
+
+    body.theme-light.layout-card .amll-mount {
+      --amll-lp-color: #1d1d26;
+      --amll-lp-hover-bg-color: rgba(0, 0, 0, .05);
+    }
+
+    body.theme-light.layout-card .fb-line {
+      color: rgba(28, 28, 36, .26);
+    }
+
+    body.theme-light.layout-card .fb-line.active {
+      color: #15151c;
+    }
+
+    body.theme-light.layout-card.card-retro .song-title,
+    body.theme-light.layout-card.card-retro .panel-title,
+    body.theme-light.layout-card.card-retro .lyrics-empty p {
+      color: #3f2d18;
+    }
+
+    body.theme-light.layout-card.card-retro .song-artist {
+      color: #7a5c3a;
+    }
+
+    body.theme-light.layout-card.card-retro .song-album {
+      color: #9a7a55;
+    }
+
+    body.theme-light.layout-card.card-retro .amll-mount {
+      --amll-lp-color: #3f2d18;
+    }
+
+    body.theme-light.layout-card.card-retro .fb-line {
+      color: rgba(63, 45, 24, .3);
+    }
+
+    body.theme-light.layout-card.card-retro .fb-line.active {
+      color: #3a2814;
+    }
+
+    body.theme-light.layout-stage .now-playing {
+      border-color: rgba(20, 20, 30, .1);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(247, 246, 251, .86));
+      box-shadow: 0 24px 70px rgba(40, 30, 70, .18), inset 0 1px 0 #fff;
+    }
+
+    body.theme-light.layout-stage .lyrics-panel {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    body.theme-light.layout-orb .now-playing {
+      border-color: rgba(20, 20, 30, .1);
+      background: linear-gradient(165deg, rgba(255, 255, 255, .92), rgba(247, 246, 251, .88));
+      box-shadow: 0 24px 70px rgba(40, 30, 70, .18), inset 0 1px 0 #fff;
+    }
+
+    body.theme-light.layout-orb .orb-ambient-title {
+      color: rgba(28, 28, 36, .12);
+      text-shadow: 0 10px 60px rgba(255, 255, 255, .55);
+    }
+
+    body.theme-light.layout-orb .orb-ambient-artist {
+      color: rgba(28, 28, 36, .22);
+    }
+
+    body.theme-light .orb-toggle,
+    body.theme-light .orb-compact-btn,
+    body.theme-light .orb-pin-btn {
+      border-color: rgba(20, 20, 30, .12);
+      background: rgba(255, 255, 255, .72);
+      color: rgba(28, 28, 36, .7);
+    }
+
+    body.theme-light .orb-toggle:hover,
+    body.theme-light .orb-compact-btn:hover,
+    body.theme-light .orb-pin-btn:hover {
+      background: #fff;
+      color: #111118;
+    }
+
+    body.theme-light .orb-pin-btn.active {
+      border-color: rgba(205, 140, 0, .5);
+      background: rgba(255, 209, 102, .25);
+      color: #8a5a00;
+    }
+
+    body.theme-light .vol-popover-mute {
+      background: rgba(20, 20, 30, .05);
+      color: rgba(28, 28, 36, .65);
+    }
+
+    body.theme-light .vol-popover-mute:hover {
+      background: rgba(20, 20, 30, .1);
+      color: #111118;
+    }
+
+    body.theme-light.mini-mode {
+      background: #f2f0f6;
+    }
+
+    body.theme-light .card-skins .chip,
     body.theme-light .theme-card,
     body.theme-light .layout-option {
       background: rgba(255, 255, 255, .68);
@@ -8563,10 +8869,11 @@
 
     body.theme-light .layout-option.active,
     body.theme-light .theme-card.active,
-    body.theme-light .card-skin.active {
+    body.theme-light .card-skins .chip.active {
       border-color: rgba(var(--accent-rgb), .5);
-      background: rgba(var(--accent-rgb), .1);
-      color: rgb(var(--accent-rgb));
+      background: rgba(var(--accent-rgb), .14);
+      color: #1c1c24;
+      font-weight: 600;
     }
 
     body.theme-light .vol-slider {
@@ -8601,7 +8908,7 @@
     }
 
     body.theme-light .vol-popover::after {
-      background: #fff;
+      background: rgba(255, 255, 255, .72);
       border-color: rgba(20, 20, 30, .1);
     }
 
@@ -8799,7 +9106,6 @@
       -webkit-appearance: none;
       width: 14px;
       height: 14px;
-      margin-top: -5px;
       border-radius: 50%;
       background: #fff;
       border: 2px solid rgb(var(--accent-rgb));
@@ -8831,7 +9137,6 @@
       -webkit-appearance: none;
       width: 14px;
       height: 14px;
-      margin-left: -4px;
       border-radius: 50%;
       background: #fff;
       border: 2px solid rgb(var(--accent-rgb));
@@ -10652,7 +10957,12 @@
           if (!state.miniMode && el.nowPlaying) {
             const rect = el.nowPlaying.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
-              size = { width: Math.round(rect.width), height: Math.round(rect.height) };
+              let height = rect.height;
+              if (el.spectrum && !el.spectrum.hidden) {
+                const gap = parseFloat(getComputedStyle(el.nowPlaying).rowGap) || 0;
+                height -= el.spectrum.getBoundingClientRect().height + gap;
+              }
+              size = { width: Math.round(rect.width), height: Math.round(height) };
             }
           }
           enabled = await window.desktopWindow.setMiniMode(!state.miniMode, size);
@@ -12266,14 +12576,19 @@
         let data = spectrumView.data;
         if (analyser) {
           if (!data || data.length !== analyser.frequencyBinCount) {
-            data = spectrumView.data = new Uint8Array(analyser.frequencyBinCount);
+            data = spectrumView.data = new Float32Array(analyser.frequencyBinCount);
           }
-          analyser.getByteFrequencyData(data);
+          analyser.getFloatFrequencyData(data);
         }
         const binCount = data ? data.length : 0;
         const audio = el.onlinePreviewAudio;
         const playing = state.status === "playing" ||
           !!(audio && !audio.paused && !audio.ended && audio.readyState >= 2);
+        const volumeScale = state.mute ? 1 :
+          Math.max(0.01, Math.min(1, (Number(state.volume) || 100) / 100));
+        const boostDb = 20 * Math.log10(1 / volumeScale);
+        const minDb = analyser ? analyser.minDecibels : -100;
+        const maxDb = analyser ? analyser.maxDecibels : -30;
         const idleTime = performance.now() / 1000;
         const gradient = ctx.createLinearGradient(0, height, 0, 0);
         gradient.addColorStop(0, "rgba(" + accent + ", .92)");
@@ -12291,10 +12606,11 @@
             let sum = 0;
             let count = 0;
             for (let bin = start; bin < end && bin < binCount; bin += 1) {
-              sum += data[bin];
+              sum += Math.max(-160, data[bin]);
               count += 1;
             }
-            value = count ? (sum / count) / 255 : 0;
+            const normalizedDb = count ? sum / count + boostDb : minDb;
+            value = Math.max(0, Math.min(1, (normalizedDb - minDb) / (maxDb - minDb)));
             value = Math.pow(value, 1.12);
           } else {
             value = 0.075 + 0.05 * Math.sin(idleTime * 1.5 + i * 0.42) +
@@ -16196,7 +16512,12 @@
             : extension.enabled
               ? (extension.loaded ? "已启用" : "加载中")
               : "已停用";
-          meta.textContent = `v${extension.version} · ${stateText}${extension.license ? " · " + extension.license : ""}`;
+          meta.append(`v${extension.version} · `);
+          const stateEl = document.createElement("span");
+          stateEl.className = "online-ext-state " + (extension.error ? "error" : extension.enabled ? "on" : "off");
+          stateEl.textContent = stateText;
+          meta.appendChild(stateEl);
+          if (extension.license) meta.append(` · ${extension.license}`);
           info.append(name, meta);
           head.appendChild(info);
 
@@ -16276,7 +16597,12 @@
               ? (source.loaded ? "已启用" : "加载中")
               : "已停用";
           const platformCount = Object.keys(source.sources || {}).length;
-          meta.textContent = `${source.version ? "v" + source.version + " · " : ""}${stateText}${platformCount ? " · " + platformCount + " 个平台" : ""}`;
+          if (source.version) meta.append(`v${source.version} · `);
+          const stateEl = document.createElement("span");
+          stateEl.className = "online-ext-state " + (source.error ? "error" : source.enabled ? "on" : "off");
+          stateEl.textContent = stateText;
+          meta.appendChild(stateEl);
+          if (platformCount) meta.append(` · ${platformCount} 个平台`);
           info.append(name, meta);
           head.appendChild(info);
 
