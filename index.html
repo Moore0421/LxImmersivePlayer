@@ -14162,23 +14162,101 @@
           if (Date.now() - (Number(prefetchState.attemptAt) || 0) < 20000) return;
         }
         prefetchState = { key, data: null, promise: null, attemptAt: Date.now() };
-        prefetchState.promise = window.desktopSources.resolve({
-          source,
-          musicInfo: item,
-          quality: prefetchQuality(item)
-        }).then((result) => {
-          if (!result || !result.url) return null;
-          prefetchState.data = {
-            key,
-            url: result.url,
-            scriptId: result.scriptId || "",
-            sourceName: result.sourceName || "",
-            item,
-            index: nextIndex,
-            at: Date.now()
+        const expectedSeconds = parseIntervalToSeconds(item.interval);
+        const probeDuration = (url) => new Promise((resolve) => {
+          const probe = new Audio();
+          let settled = false;
+          let timer = null;
+          const finish = (value) => {
+            if (settled) return;
+            settled = true;
+            if (timer) clearTimeout(timer);
+            probe.removeEventListener("loadedmetadata", onMeta);
+            probe.removeEventListener("error", onError);
+            try { probe.removeAttribute("src"); } catch (_) { }
+            try { probe.load(); } catch (_) { }
+            resolve(value);
           };
-          return prefetchState.data;
-        }).catch(() => null).finally(() => {
+          const onMeta = () => finish(Number(probe.duration));
+          const onError = () => finish(0);
+          timer = setTimeout(() => finish(0), 6000);
+          probe.preload = "metadata";
+          probe.muted = true;
+          probe.addEventListener("loadedmetadata", onMeta);
+          probe.addEventListener("error", onError);
+          probe.src = url;
+        });
+        prefetchState.promise = (async () => {
+          let excluded = [];
+          let lastResolve = null;
+          let retries = 0;
+          let switches = 0;
+          const badCounts = new Map();
+          for (let attempt = 0; attempt < 8; attempt += 1) {
+            if (prefetchState.key !== key) return null;
+            let result = null;
+            try {
+              result = await window.desktopSources.resolve({
+                source,
+                musicInfo: item,
+                quality: prefetchQuality(item),
+                ...(excluded.length ? { excludeScriptIds: excluded } : {})
+              });
+            } catch (_) {
+              return null;
+            }
+            if (!result || !result.url) return null;
+            const info = {
+              url: result.url,
+              scriptId: result.scriptId || "",
+              sourceName: result.sourceName || ""
+            };
+            let actual = 0;
+            let ok = true;
+            if (expectedSeconds > 20) {
+              actual = await probeDuration(info.url);
+              if (Number.isFinite(actual) && actual > 0) {
+                const ratio = actual / expectedSeconds;
+                ok = ratio >= 0.6 && ratio <= 1.75;
+              }
+            }
+            if (ok) {
+              if (prefetchState.key !== key) return null;
+              prefetchState.data = {
+                key,
+                ...info,
+                item,
+                index: nextIndex,
+                at: Date.now()
+              };
+              return prefetchState.data;
+            }
+            const sameSource = !!(lastResolve && lastResolve.scriptId && info.scriptId &&
+              lastResolve.scriptId === info.scriptId);
+            const sameAudio = !!(lastResolve && (
+              lastResolve.url === info.url ||
+              (Number.isFinite(lastResolve.actual) && lastResolve.actual > 0 &&
+                Math.abs(lastResolve.actual - actual) <= 1)
+            ));
+            const current = { ...info, actual };
+            const badCount = (badCounts.get(info.scriptId) || 0) + 1;
+            if (info.scriptId) badCounts.set(info.scriptId, badCount);
+            if (info.scriptId && ((sameSource && sameAudio) || badCount >= 2) &&
+              !excluded.includes(info.scriptId) && switches < 4) {
+              excluded = [...excluded, info.scriptId];
+              switches += 1;
+              lastResolve = current;
+              continue;
+            }
+            if (retries < 3) {
+              retries += 1;
+              lastResolve = current;
+              continue;
+            }
+            return null;
+          }
+          return null;
+        })().catch(() => null).finally(() => {
           prefetchState.promise = null;
         });
         await prefetchState.promise;
