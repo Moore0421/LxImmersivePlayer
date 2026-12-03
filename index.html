@@ -8489,13 +8489,13 @@
     body.theme-light .fx-panel,
     body.theme-light .info-panel,
     body.theme-light .update-panel {
-      background: linear-gradient(165deg, rgba(255, 255, 255, .94), rgba(247, 246, 251, .94));
+      background: linear-gradient(165deg, rgba(255, 255, 255, .84), rgba(247, 246, 251, .82));
       border-color: rgba(20, 20, 30, .1);
       box-shadow: 0 30px 90px rgba(38, 28, 68, .18), inset 0 1px 0 rgba(255, 255, 255, .9);
     }
 
     body.theme-light .theme-panel {
-      background: linear-gradient(165deg, rgba(255, 255, 255, .94), rgba(247, 246, 251, .92));
+      background: linear-gradient(165deg, rgba(255, 255, 255, .84), rgba(247, 246, 251, .8));
     }
 
     body.theme-light .theme-handle,
@@ -9047,7 +9047,7 @@
     }
 
     body.theme-light .theme-panel-foot::before {
-      background: linear-gradient(180deg, transparent, rgba(247, 246, 251, .96));
+      background: linear-gradient(180deg, transparent, rgba(247, 246, 251, .84));
     }
 
     body.theme-light .credit-line {
@@ -9302,6 +9302,70 @@
     body.theme-light .info-backdrop,
     body.theme-light .update-backdrop {
       background: rgba(240, 238, 246, .55);
+    }
+
+    /* 浅色主题：所有悬浮控件统一使用可调强度的毛玻璃 */
+    body.theme-light .theme-handle,
+    body.theme-light .icon-btn,
+    body.theme-light .win-ctrl,
+    body.theme-light .conn-pill,
+    body.theme-light .round-btn,
+    body.theme-light .vol-btn,
+    body.theme-light .vol-popover,
+    body.theme-light .vol-popover-mute,
+    body.theme-light .theme-card,
+    body.theme-light .chip,
+    body.theme-light .quality-chip,
+    body.theme-light .segmented,
+    body.theme-light .mini-btn,
+    body.theme-light .layout-option,
+    body.theme-light .lyric-source-btn,
+    body.theme-light .lyric-offset button,
+    body.theme-light .online-tab,
+    body.theme-light .online-source-btn,
+    body.theme-light .online-ghost,
+    body.theme-light .online-close,
+    body.theme-light .online-ext-switch,
+    body.theme-light .online-source-remove,
+    body.theme-light .online-chip,
+    body.theme-light .online-preview-close,
+    body.theme-light .online-search-box,
+    body.theme-light .about-close,
+    body.theme-light .about-link,
+    body.theme-light .fx-close,
+    body.theme-light .fx-preset,
+    body.theme-light .theme-close,
+    body.theme-light .orb-toggle,
+    body.theme-light .orb-compact-btn,
+    body.theme-light .orb-pin-btn {
+      background-color: rgba(255, 255, 255, .56);
+      border-color: rgba(20, 20, 30, .12);
+      backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
+    }
+
+    body.theme-light .online-result-action,
+    body.theme-light .online-play-all,
+    body.theme-light .toast {
+      backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
+    }
+
+    body.theme-light .queue-search input {
+      background-color: rgba(255, 255, 255, .56);
+      border-color: rgba(20, 20, 30, .12);
+      color: var(--text);
+      backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
+    }
+
+    body.theme-light .queue-search input::placeholder {
+      color: rgba(28, 28, 36, .38);
+    }
+
+    body.theme-light .queue-search button {
+      backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(168%);
     }
   </style>
 </head>
