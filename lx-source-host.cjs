@@ -69,7 +69,7 @@ function readScriptInfo(script) {
 class LxSourceHost {
   constructor(options) {
     this.userDataDir = options.userDataDir;
-    this.log = options.log || (() => {});
+    this.log = options.log || (() => { });
     this.root = path.join(this.userDataDir, "lx-sources");
     this.stateFile = path.join(this.userDataDir, "lx-sources.json");
     this.sources = [];
@@ -119,7 +119,7 @@ class LxSourceHost {
       if (parsed && typeof parsed === "object" && parsed.sources && typeof parsed.sources === "object") {
         return { sources: parsed.sources };
       }
-    } catch (_) {}
+    } catch (_) { }
     return { sources: {} };
   }
 
@@ -447,7 +447,7 @@ class LxSourceHost {
     this.unloadSource(source);
     try {
       fs.rmSync(source.path, { force: true });
-    } catch (_) {}
+    } catch (_) { }
     this.sources = this.sources.filter((item) => item.id !== id);
     delete this.state.sources[id];
     this.saveState();
@@ -590,11 +590,17 @@ class LxSourceHost {
     const requested = String(params.quality || "128k");
     const order = this.qualityOrder(requested);
     const musicInfo = this.toLxMusicInfo(params.musicInfo, source);
+    const excluded = new Set(
+      (Array.isArray(params.excludeScriptIds) ? params.excludeScriptIds : [])
+        .map((id) => String(id || ""))
+        .filter(Boolean)
+    );
     let lastError = null;
     let lastSourceName = "";
 
     for (const quality of order) {
       const candidates = this.sources.filter((item) => {
+        if (excluded.has(item.id)) return false;
         if (!item.enabled || !item.loaded || !item.sources || !item.handler) return false;
         const sourceInfo = item.sources[source];
         if (!sourceInfo) return false;

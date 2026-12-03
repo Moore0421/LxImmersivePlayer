@@ -14168,7 +14168,15 @@
           quality: prefetchQuality(item)
         }).then((result) => {
           if (!result || !result.url) return null;
-          prefetchState.data = { key, url: result.url, item, index: nextIndex, at: Date.now() };
+          prefetchState.data = {
+            key,
+            url: result.url,
+            scriptId: result.scriptId || "",
+            sourceName: result.sourceName || "",
+            item,
+            index: nextIndex,
+            at: Date.now()
+          };
           return prefetchState.data;
         }).catch(() => null).finally(() => {
           prefetchState.promise = null;
@@ -16168,6 +16176,10 @@
         if (!item || !item.name) return;
         const opts = options || {};
         const retryCount = Math.max(0, Number(opts.retry) || 0);
+        const lastResolve = opts.lastResolve || null;
+        const excludedScriptIds = Array.isArray(opts.excludeScriptIds) ? opts.excludeScriptIds.slice() : [];
+        const sourceSwitches = Math.max(0, Number(opts.sourceSwitches) || 0);
+        let durationMismatchHandled = false;
         if (retryCount === 0) audioAutoRetrying = false;
         if (!window.desktopSources) {
           toast("音源宿主未连接，请重启桌面版");
@@ -16182,7 +16194,10 @@
 
         const source = item.meta?.source || onlineState.source;
         const resolveKey = [source, item.id || item.name, item.singer || ""].join("|");
-        const prefetched = opts.prefetched || takePrefetched(item);
+        let prefetched = opts.prefetched || takePrefetched(item);
+        if (prefetched && prefetched.scriptId && excludedScriptIds.includes(prefetched.scriptId)) {
+          prefetched = null;
+        }
         if (resolvingKey === resolveKey) {
           toast(`正在解析「${item.name}」，请稍候…`, { loading: true, sticky: true });
           return;
@@ -16233,12 +16248,13 @@
 
         try {
           const result = prefetched
-            ? { url: prefetched.url }
+            ? { url: prefetched.url, scriptId: prefetched.scriptId, sourceName: prefetched.sourceName }
             : await Promise.race([
               window.desktopSources.resolve({
                 source,
                 musicInfo: item,
-                quality: requestQuality
+                quality: requestQuality,
+                ...(excludedScriptIds.length ? { excludeScriptIds: excludedScriptIds } : {})
               }),
               new Promise((_, reject) => {
                 setTimeout(() => reject(new Error("音源解析超时，请切换平台或更换音源")), 90000);
@@ -16323,6 +16339,70 @@
           setConnected(true);
           updateMediaSession();
 
+          // 校验解析到的音频时长是否与在线歌曲信息接近：部分音源会返回广告或试听片段
+          const checkDurationMismatch = () => {
+            if (token !== localToken) return false;
+            const expectedSeconds = parseIntervalToSeconds(item.interval);
+            const actualSeconds = Number(audio.duration);
+            if (!(expectedSeconds > 20 && Number.isFinite(actualSeconds) && actualSeconds > 0)) return false;
+            const ratio = actualSeconds / expectedSeconds;
+            if (ratio >= 0.6 && ratio <= 1.75) return false;
+            const resolvedScriptId = result.scriptId ? String(result.scriptId) : "";
+            const sameSource = !!(lastResolve && lastResolve.scriptId && resolvedScriptId &&
+              String(lastResolve.scriptId) === resolvedScriptId);
+            const sameAudio = !!(lastResolve && (
+              lastResolve.url === result.url ||
+              (Number.isFinite(Number(lastResolve.duration)) &&
+                Math.abs(Number(lastResolve.duration) - actualSeconds) <= 1)
+            ));
+            const canSwitchSource = sameSource && sameAudio &&
+              !excludedScriptIds.includes(resolvedScriptId) && sourceSwitches < 2;
+            durationMismatchHandled = true;
+            try { audio.pause(); } catch (_) { }
+            try { audio.removeAttribute("src"); } catch (_) { }
+            try { audio.load(); } catch (_) { }
+            stopResolveTimer();
+            if (resolvingKey === resolveKey) resolvingKey = "";
+            const currentResolve = {
+              scriptId: resolvedScriptId,
+              url: result.url,
+              duration: actualSeconds,
+              sourceName: result.sourceName || lastResolve?.sourceName || ""
+            };
+            if (canSwitchSource) {
+              const sourceName = result.sourceName || lastResolve?.sourceName || "当前音源";
+              const retryText = `音源「${sourceName}」重复返回时长不符的音频，已临时禁用该音源，正在切换其他已启用音源解析…`;
+              setOnlineStatus(retryText);
+              toast(retryText, { loading: true, sticky: true });
+              setTimeout(() => {
+                void playOnlineTrack(item, index, queue, button, {
+                  ...opts,
+                  excludeScriptIds: [...excludedScriptIds, resolvedScriptId],
+                  sourceSwitches: sourceSwitches + 1,
+                  lastResolve: currentResolve
+                });
+              }, 400);
+            } else if (retryCount < 2) {
+              const nextAttempt = retryCount + 1;
+              const retryText = `音频时长 ${Math.round(actualSeconds)}s 与歌曲 ${Math.round(expectedSeconds)}s 不符，可能为广告或试听版，正在重新解析（${nextAttempt}/2）…`;
+              setOnlineStatus(retryText);
+              toast(retryText, { loading: true, sticky: true });
+              setTimeout(() => {
+                void playOnlineTrack(item, index, queue, button, { ...opts, retry: nextAttempt, lastResolve: currentResolve });
+              }, 400);
+            } else {
+              const message = "音源返回的音频时长与歌曲不符（可能是广告或试听版），请切换音源或更换平台";
+              setOnlineStatus("播放失败：" + message, true);
+              toast("播放失败：" + message, { error: true, duration: 6000 });
+            }
+            return true;
+          };
+          if (audio.readyState >= 1) {
+            if (checkDurationMismatch()) return;
+          } else {
+            audio.addEventListener("loadedmetadata", checkDurationMismatch, { once: true });
+          }
+
           if (opts.resumePlay === false) {
             audio.pause();
             state.status = "paused";
@@ -16356,6 +16436,7 @@
           saveResumeState(true);
         } catch (error) {
           if (token !== localToken) return;
+          if (durationMismatchHandled) return;
           const audioEl = el.onlinePreviewAudio;
           const sourceFailed = retryCount < 2 && (
             error?.name === "NotSupportedError" ||
@@ -16383,7 +16464,11 @@
           }
           audioAutoRetrying = false;
           clearTimeout(audioErrorToastTimer);
-          const message = playErrorMessage(error);
+          const noSourceAfterExclude = excludedScriptIds.length > 0 &&
+            /没有可用的 LX 音源/.test(String(error?.message || ""));
+          const message = noSourceAfterExclude
+            ? "已临时禁用返回广告或试听音频的音源，但没有其他可用音源，请导入或启用更多音源"
+            : playErrorMessage(error);
           setOnlineStatus("播放失败：" + message, true);
           toast("播放失败：" + message, { error: true, duration: 6000 });
           if (!state.localTrack && !state.name) {
