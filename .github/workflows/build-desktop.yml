@@ -27,7 +27,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.5
+          tag_name: v1.3.6
           files: dist/*.AppImage
           fail_on_unmatched_files: false
 
@@ -45,6 +45,6 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.5
+          tag_name: v1.3.6
           files: dist/*.zip
           fail_on_unmatched_files: false

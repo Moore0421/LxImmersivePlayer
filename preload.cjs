@@ -69,3 +69,9 @@ contextBridge.exposeInMainWorld("desktopSources", {
   resolve: (params) => ipcRenderer.invoke("sources:resolve", params),
   openFolder: () => ipcRenderer.invoke("sources:open-folder")
 });
+
+contextBridge.exposeInMainWorld("desktopBackground", {
+  get: () => ipcRenderer.invoke("background:get"),
+  pick: () => ipcRenderer.invoke("background:pick"),
+  remove: () => ipcRenderer.invoke("background:remove")
+});

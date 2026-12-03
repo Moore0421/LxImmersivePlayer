@@ -118,6 +118,21 @@
       opacity: .55;
     }
 
+    .bg-custom {
+      position: absolute;
+      inset: 0;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: var(--custom-bg-opacity, .55);
+      transition: opacity .45s ease;
+      will-change: opacity;
+    }
+
+    body:not(.has-custom-bg) .bg-custom {
+      display: none;
+    }
+
     .aurora {
       position: absolute;
       border-radius: 50%;
@@ -1886,6 +1901,19 @@
       background: rgba(255, 255, 255, .075);
     }
 
+    .theme-card:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .theme-swatch.image {
+      background-color: #121219;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
     .theme-card.active {
       border-color: rgba(var(--accent-rgb), .55);
       background: rgba(var(--accent-rgb), .08);
@@ -2046,6 +2074,16 @@
       margin-left: 0;
       background: rgba(255, 255, 255, .05);
       color: var(--text-dim);
+    }
+
+    .bg-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bg-actions .mini-btn {
+      margin-left: 0;
     }
 
     .range-row {
@@ -4194,6 +4232,19 @@
       background: rgba(255, 255, 255, .075);
     }
 
+    .theme-card:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .theme-swatch.image {
+      background-color: #121219;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
     .theme-card.active {
       border-color: rgba(var(--accent-rgb), .55);
       background: rgba(var(--accent-rgb), .08);
@@ -4354,6 +4405,16 @@
       margin-left: 0;
       background: rgba(255, 255, 255, .05);
       color: var(--text-dim);
+    }
+
+    .bg-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bg-actions .mini-btn {
+      margin-left: 0;
     }
 
     .range-row {
@@ -9249,6 +9310,7 @@
 
   <div class="bg" aria-hidden="true">
     <div class="bg-cover" id="bgCover"></div>
+    <div class="bg-custom" id="bgCustom"></div>
     <div class="aurora aurora-a"></div>
     <div class="aurora aurora-b"></div>
     <div class="aurora aurora-c"></div>
@@ -9747,6 +9809,22 @@
       </section>
 
       <section class="theme-section">
+        <div class="section-label"><span>自定义背景</span><small>BACKGROUND</small></div>
+        <div class="option-row">
+          <div class="option-text"><span>主窗口背景图</span><small id="customBgStatus">未选择图片</small></div>
+          <div class="bg-actions">
+            <button class="mini-btn" id="pickCustomBg" type="button">选择图片</button>
+            <button class="mini-btn ghost" id="removeCustomBg" type="button" disabled>删除</button>
+          </div>
+        </div>
+        <div class="range-row">
+          <div class="range-head"><span>背景图不透明度</span><small id="customBgOpacityLabel">55%</small></div>
+          <input class="theme-range" id="customBgOpacity" type="range" min="0" max="100" step="1" value="55"
+            aria-label="背景图不透明度">
+        </div>
+      </section>
+
+      <section class="theme-section">
         <div class="section-label"><span>视觉选项</span><small>OPTIONS</small></div>
         <div class="option-row">
           <div class="option-text"><span>外观模式</span><small>深色 / 浅色 / 跟随系统</small></div>
@@ -9820,7 +9898,7 @@
             aria-label="启动时自动检查更新"><span></span></button>
         </div>
         <div class="option-row">
-          <div class="option-text"><span>当前版本</span><small id="currentVersionLabel">v1.3.4</small></div>
+          <div class="option-text"><span>当前版本</span><small id="currentVersionLabel">v1.3.6</small></div>
           <button class="mini-btn" id="checkUpdateBtn" type="button">检查更新</button>
         </div>
       </section>
@@ -10023,7 +10101,7 @@
         </svg>
       </div>
       <h2 id="aboutTitle">洛雪沉浸播放器</h2>
-      <p class="about-version" id="aboutVersion">v1.3.5</p>
+      <p class="about-version" id="aboutVersion">v1.3.6</p>
       <p class="about-desc">围绕 LX 音源与 Any Listen 扩展打造的沉浸式音乐播放器。</p>
     </div>
     <div class="about-actions">
@@ -10063,7 +10141,7 @@
       <span class="update-badge">NEW</span>
       <div>
         <h2 id="updateTitle">发现新版本</h2>
-        <p class="update-version"><b id="updateLatest">v1.3.5</b><span>当前 <em id="updateCurrent">v1.3.4</em></span></p>
+        <p class="update-version"><b id="updateLatest">v1.3.6</b><span>当前 <em id="updateCurrent">v1.3.6</em></span></p>
       </div>
     </div>
     <div class="update-notes" id="updateNotes"></div>
@@ -10185,6 +10263,7 @@
       // 开源社区配色：Catppuccin / Dracula / Nord / Tokyo Night / Rosé Pine / Gruvbox / Everforest / One Dark
       const THEMES = [
         { id: "auto", name: "自动封面", auto: true },
+        { id: "image", name: "背景图", autoImage: true },
         { id: "catppuccin", name: "Catppuccin", colors: ["#cba6f7", "#f5c2e7", "#94e2d5"] },
         { id: "dracula", name: "Dracula", colors: ["#bd93f9", "#ff79c6", "#8be9fd"] },
         { id: "nord", name: "Nord", colors: ["#88c0d0", "#b48ead", "#a3be8c"] },
@@ -10330,6 +10409,12 @@
         themeClose: $("themeClose"),
         themeBackdrop: $("themeBackdrop"),
         themeGrid: $("themeGrid"),
+        bgCustom: $("bgCustom"),
+        pickCustomBg: $("pickCustomBg"),
+        removeCustomBg: $("removeCustomBg"),
+        customBgStatus: $("customBgStatus"),
+        customBgOpacity: $("customBgOpacity"),
+        customBgOpacityLabel: $("customBgOpacityLabel"),
         githubBtn: $("githubBtn"),
         brandAbout: $("brandAbout"),
         aboutPanel: $("aboutPanel"),
@@ -10551,6 +10636,15 @@
         forceSeek: false,
         sseLyric: null,
         theme: store.get("lx-player-theme") || "auto",
+        customBg: {
+          url: "",
+          opacity: (() => {
+            const raw = store.get("lx-player-custom-bg-opacity");
+            if (raw === null || raw === "") return 55;
+            const value = Number(raw);
+            return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 55;
+          })()
+        },
         themeSpeed: (() => {
           const raw = store.get("lx-player-theme-speed");
           if (raw === null || raw === "") return 560;
@@ -11701,13 +11795,13 @@
           "&w=96&h=96&fit=cover";
       }
 
-      function extractAccent(url) {
-        if (state.theme !== "auto") return;
+      function extractAccent(url, expectedTheme = "auto") {
+        if (state.theme !== expectedTheme) return;
         const token = ++accentToken;
         const img = new Image();
         img.crossOrigin = "anonymous";
         img.onload = () => {
-          if (token !== accentToken || state.theme !== "auto") return;
+          if (token !== accentToken || state.theme !== expectedTheme) return;
 
           // 首选开源库 Color Thief（MIT）提取封面主色
           try {
@@ -11758,12 +11852,12 @@
             // 封面跨域时使用默认自动配色
           }
 
-          if (token === accentToken && state.theme === "auto") {
+          if (token === accentToken && state.theme === expectedTheme) {
             applyThemeRgb(DEFAULT_ACCENTS);
           }
         };
         img.onerror = () => {
-          if (token === accentToken && state.theme === "auto") {
+          if (token === accentToken && state.theme === expectedTheme) {
             applyThemeRgb(DEFAULT_ACCENTS);
           }
         };
@@ -11783,6 +11877,84 @@
         if (state.picUrl) extractAccent(state.picUrl);
       }
 
+      function applyImageTheme() {
+        applyThemeRgb(DEFAULT_ACCENTS);
+        if (state.customBg.url) extractAccent(state.customBg.url, "image");
+      }
+
+      function customBgUrlCss(url) {
+        return 'url("' + String(url || "")
+          .replace(/["\\\n\r]/g, (m) => "\\" + m)
+          .replace(/\)/g, "\\)") + '")';
+      }
+
+      function applyCustomBackground() {
+        const url = state.customBg.url;
+        document.body.classList.toggle("has-custom-bg", !!url);
+        if (el.bgCustom) el.bgCustom.style.backgroundImage = url ? customBgUrlCss(url) : "";
+        document.documentElement.style.setProperty("--custom-bg-opacity", String(state.customBg.opacity / 100));
+        if (el.customBgStatus) {
+          el.customBgStatus.textContent = url ? "已选择图片，仅影响主窗口背景" : "未选择图片";
+        }
+        if (el.removeCustomBg) el.removeCustomBg.disabled = !url;
+        if (el.customBgOpacity) {
+          el.customBgOpacity.value = String(state.customBg.opacity);
+          el.customBgOpacity.disabled = !url;
+        }
+        if (el.customBgOpacityLabel) {
+          el.customBgOpacityLabel.textContent = state.customBg.opacity + "%";
+        }
+      }
+
+      async function pickCustomBackground() {
+        if (!window.desktopBackground) {
+          toast("仅桌面版支持自定义背景图");
+          return;
+        }
+        try {
+          const data = await window.desktopBackground.pick();
+          if (!data || !data.url) return;
+          state.customBg.url = data.url;
+          applyCustomBackground();
+          renderThemeGrid();
+          if (state.theme === "image") applyImageTheme();
+          toast("已更新主窗口背景图");
+        } catch (error) {
+          toast("选择背景图失败：" + (error?.message || error), { error: true, duration: 4000 });
+        }
+      }
+
+      async function removeCustomBackground() {
+        if (!window.desktopBackground) return;
+        try {
+          await window.desktopBackground.remove();
+        } catch (_) { }
+        state.customBg.url = "";
+        applyCustomBackground();
+        renderThemeGrid();
+        if (state.theme === "image") {
+          selectTheme("auto");
+        }
+        toast("已删除自定义背景图");
+      }
+
+      async function initCustomBackground() {
+        applyCustomBackground();
+        if (window.desktopBackground) {
+          try {
+            const data = await window.desktopBackground.get();
+            if (data && data.url) state.customBg.url = data.url;
+          } catch (_) { }
+        }
+        if (state.theme === "image" && !state.customBg.url) {
+          state.theme = "auto";
+          store.set("lx-player-theme", "auto");
+        }
+        applyCustomBackground();
+        renderThemeGrid();
+        selectTheme(state.theme);
+      }
+
       function updateThemeCards() {
         if (!el.themeGrid) return;
         el.themeGrid.querySelectorAll(".theme-card").forEach((card) => {
@@ -11796,16 +11968,21 @@
         if (!el.themeGrid) return;
         el.themeGrid.textContent = "";
         for (const theme of THEMES) {
+          const hasImage = theme.autoImage && !!state.customBg.url;
+          const disabled = theme.autoImage && !hasImage;
           const card = document.createElement("button");
           card.type = "button";
           card.className = "theme-card";
           card.dataset.theme = theme.id;
-          card.title = theme.name;
+          card.title = disabled ? "请先在「自定义背景」中选择图片" : theme.name;
+          card.disabled = disabled;
           card.setAttribute("aria-pressed", "false");
 
           const swatch = document.createElement("span");
-          swatch.className = "theme-swatch" + (theme.auto ? " auto" : "");
-          if (!theme.auto) {
+          swatch.className = "theme-swatch" + (theme.auto ? " auto" : "") + (theme.autoImage ? " image" : "");
+          if (theme.autoImage) {
+            if (hasImage) swatch.style.backgroundImage = customBgUrlCss(state.customBg.url);
+          } else if (!theme.auto) {
             const [c1, c2, c3] = theme.colors;
             swatch.style.setProperty("--c1", c1);
             swatch.style.setProperty("--c2", c2);
@@ -11839,9 +12016,15 @@
 
       function selectTheme(id) {
         const theme = findTheme(id);
+        if (theme.autoImage && !state.customBg.url) {
+          toast("请先选择自定义背景图");
+          return;
+        }
         state.theme = theme.id;
         store.set("lx-player-theme", theme.id);
-        if (theme.auto) {
+        if (theme.autoImage) {
+          applyImageTheme();
+        } else if (theme.auto) {
           applyAutoTheme();
         } else {
           applyThemeRgb(theme.colors.map(hexToRgb));
@@ -14800,6 +14983,16 @@
         toast("自定义配色已重置");
       });
 
+      el.pickCustomBg.addEventListener("click", () => void pickCustomBackground());
+      el.removeCustomBg.addEventListener("click", () => void removeCustomBackground());
+      el.customBgOpacity.addEventListener("input", () => {
+        const value = Math.min(100, Math.max(0, Number(el.customBgOpacity.value) || 0));
+        state.customBg.opacity = value;
+        store.set("lx-player-custom-bg-opacity", String(value));
+        document.documentElement.style.setProperty("--custom-bg-opacity", String(value / 100));
+        if (el.customBgOpacityLabel) el.customBgOpacityLabel.textContent = value + "%";
+      });
+
       el.orbToggle.addEventListener("click", () => toggleOrb());
       el.queueClear.addEventListener("click", () => {
         state.history = [];
@@ -17182,7 +17375,7 @@
         } catch (_) { }
       }
       renderThemeGrid();
-      selectTheme(state.theme);
+      void initCustomBackground();
       applyVisualOptions();
       applyColorMode();
       updateQualityChips();

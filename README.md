@@ -31,13 +31,11 @@
 
 | 文件                              | 用途                    |
 | ------------------------------- | --------------------- |
-| `LxImmersivePlayer-1.3.5.exe`   | Windows x64 单文件便携版 |
-| `LxImmersivePlayer-1.3.5-arm64.exe` | Windows arm64 单文件便携版 |
-| `LxImmersivePlayer-1.3.5.AppImage` | Linux x64 便携版 |
-| `LxImmersivePlayer-1.3.5-arm64.AppImage` | Linux arm64 便携版 |
-| `LxImmersivePlayer-1.3.5-mac.zip` | macOS x64 .app 压缩包（未签名） |
-| `LxImmersivePlayer-1.3.5-arm64-mac.zip` | macOS arm64 .app 压缩包（未签名） |
+| `LxImmersivePlayer-1.3.6.exe`   | Windows x64 单文件便携版 |
+| `LxImmersivePlayer-1.3.6-arm64.exe` | Windows arm64 单文件便携版 |
 | `LxImmersivePlayerLauncher.exe` | Windows 启动器，自动启动同目录中版本号最高的播放器 |
+
+> 1.3.6 仅构建 Windows 版本；Linux AppImage 与 macOS .app 请继续使用 1.3.5 Release 中的产物。
 
 使用建议：
 
@@ -346,7 +344,7 @@ node node_modules/electron/install.js
 
 ### 跨平台与多架构兼容性（1.3.4 评估）
 
-1.3.5 已提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64。Linux / macOS 产物由 GitHub Actions 在对应平台构建；macOS 包未签名，首次打开需右键 → 打开。以下为已知注意事项：
+1.3.5 已提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64。Linux / macOS 产物由 GitHub Actions 在对应平台构建；macOS 包未签名，首次打开需右键 → 打开。1.3.6 仅发布 Windows 版本。以下为已知注意事项：
 
 - **主体代码可移植**：主进程、扩展宿主、音源宿主、媒体代理和渲染层均为纯 JavaScript，没有原生 node 模块；x64 与 arm64 可直接用对应 Electron 架构打包。
 - **Windows 专属代码**：DWM 圆角通过 PowerShell 调用 Win32 API（已用 `process.platform === "win32"` 保护）；洛雪路径探测依赖 PowerShell / 注册表（目前未自动调用）；启动器 `LxImmersivePlayerLauncher.exe` 为 Windows C# 程序；`portable` 目标与 `.ico` 图标仅适用于 Windows。
@@ -357,6 +355,17 @@ node node_modules/electron/install.js
 ***
 
 ## 版本记录
+
+### 1.3.6
+
+- 新增主窗口自定义背景图：选择本地图片铺满窗口，可删除，支持 0–100% 不透明度调节，仅影响主窗口。
+- 新增“背景图”主题色方案：从自定义背景图提取配色，无自定义背景时该选项禁用。
+- 音频可视化改为按原始音量归一化显示，不受播放音量影响。
+- 播放解析新增音频时长校验：实际时长与在线歌曲信息差异过大时自动重新解析，识别广告与试听片段；重复返回同一坏音频时临时跳过该音源。
+- 自动下一首预解析同样执行时长校验，并持续换源直到找到正确音频。
+- 修复全屏 PV 与卡片四套皮肤的浅色主题样式，补全卡片皮肤选中高亮。
+- 修复全屏 PV 控制按钮被压缩，频谱移到进度条下方空位。
+- 修复悬浮唱片浅色主题、迷你窗口音量弹层、背景水印、右上角图标与音量气泡图标。
 
 ### 1.3.5
 
@@ -521,7 +530,7 @@ $env:CSC_IDENTITY_AUTO_DISCOVERY="false"
 npm run dist
 ```
 
-输出：`dist/LxImmersivePlayer-1.3.5.exe`
+输出：`dist/LxImmersivePlayer-1.3.6.exe`
 
 ### 构建启动器
 

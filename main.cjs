@@ -734,6 +734,68 @@ if (!gotLock) {
       return shell.openPath(target);
     });
 
+    const backgroundPrefix = "background-image-";
+    const listBackgroundFiles = () => {
+      try {
+        const dir = app.getPath("userData");
+        return fs.readdirSync(dir)
+          .filter((name) => name.startsWith(backgroundPrefix))
+          .map((name) => path.join(dir, name))
+          .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+      } catch (_) {
+        return [];
+      }
+    };
+    const readBackgroundFile = (file) => {
+      const ext = path.extname(file).slice(1).toLowerCase();
+      const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+      const buffer = fs.readFileSync(file);
+      return {
+        url: `data:${mime};base64,${buffer.toString("base64")}`,
+        name: path.basename(file),
+        size: buffer.length
+      };
+    };
+    ipcMain.handle("background:get", () => {
+      const file = listBackgroundFiles()[0];
+      if (!file) return null;
+      try {
+        return readBackgroundFile(file);
+      } catch (_) {
+        return null;
+      }
+    });
+    ipcMain.handle("background:pick", async () => {
+      const options = {
+        title: "选择主窗口背景图",
+        properties: ["openFile"],
+        filters: [{ name: "图片", extensions: ["png", "jpg", "jpeg", "webp"] }]
+      };
+      const result = mainWindow
+        ? await dialog.showOpenDialog(mainWindow, options)
+        : await dialog.showOpenDialog(options);
+      if (result.canceled || !result.filePaths[0]) return null;
+      const src = result.filePaths[0];
+      const stat = fs.statSync(src);
+      if (stat.size > 25 * 1024 * 1024) throw new Error("图片过大，请选择 25MB 以内的图片");
+      const ext = path.extname(src).toLowerCase();
+      if (![".png", ".jpg", ".jpeg", ".webp"].includes(ext)) {
+        throw new Error("仅支持 PNG、JPG、WebP 图片");
+      }
+      for (const old of listBackgroundFiles()) {
+        try { fs.rmSync(old, { force: true }); } catch (_) { }
+      }
+      const dest = path.join(app.getPath("userData"), `${backgroundPrefix}${Date.now()}${ext}`);
+      fs.copyFileSync(src, dest);
+      return readBackgroundFile(dest);
+    });
+    ipcMain.handle("background:remove", () => {
+      for (const file of listBackgroundFiles()) {
+        try { fs.rmSync(file, { force: true }); } catch (_) { }
+      }
+      return true;
+    });
+
     createWindow();
     createTray();
     // 在线播放已由扩展音源接管，不再自动拉起 LX / LxFluentBar。
