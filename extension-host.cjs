@@ -6,6 +6,7 @@ const zlib = require("zlib");
 
 const ENGINE_VERSION = "1.4.0";
 const STORE_LIST_URL = "https://raw.githubusercontent.com/any-listen/any-listen-extension-store/main/datas/list.json";
+const STORE_LIST_API = "https://api.github.com/repos/any-listen/any-listen-extension-store/contents/datas/list.json?ref=main";
 const DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 const MAX_EXTENSION_BYTES = 30 * 1024 * 1024;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -165,6 +166,7 @@ function parseAesMode(mode) {
 class ExtensionHost {
   constructor(options) {
     this.userDataDir = options.userDataDir;
+    this.storeFetch = options.storeFetch || fetch;
     this.log = options.log || (() => {});
     this.locale = options.locale || "zh-cn";
     this.root = path.join(this.userDataDir, "extensions");
@@ -977,7 +979,13 @@ class ExtensionHost {
   async getStoreList() {
     const now = Date.now();
     if (this.storeCache && now - this.storeCacheAt < 10 * 60 * 1000) return this.storeCache;
-    const buffer = await this.fetchBuffer(STORE_LIST_URL, 20000);
+    let buffer;
+    try {
+      buffer = await this.fetchBuffer(STORE_LIST_URL, 8000);
+    } catch (error) {
+      this.log(`官方清单下载失败，改用 GitHub API: ${error.message}`);
+      buffer = await this.fetchBuffer(STORE_LIST_API, 20000, { Accept: "application/vnd.github.raw+json" });
+    }
     const data = JSON.parse(buffer.toString("utf8"));
     if (!data || !Array.isArray(data.all)) throw new Error("扩展商店数据格式不正确");
     this.storeCache = data.all;
@@ -985,21 +993,27 @@ class ExtensionHost {
     return this.storeCache;
   }
 
-  async fetchBuffer(url, timeout = 30000) {
+  async fetchBuffer(url, timeout = 30000, headers = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
-    let response;
     try {
-      response = await fetch(url, {
-        headers: { "User-Agent": DEFAULT_UA },
+      const response = await this.storeFetch(url, {
+        headers: { "User-Agent": DEFAULT_UA, ...headers },
         redirect: "follow",
         signal: controller.signal,
       });
+      if (!response.ok) throw new Error(`下载失败：HTTP ${response.status}`);
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error("连接官方扩展商店超时，请检查网络或系统代理");
+      if (error instanceof TypeError || /net::ERR_|fetch failed/i.test(error.message)) {
+        this.log(`商店网络请求失败: ${error.message}`);
+        throw new Error("无法连接官方扩展商店，请检查网络或系统代理");
+      }
+      throw error;
     } finally {
       clearTimeout(timer);
     }
-    if (!response.ok) throw new Error(`下载失败: HTTP ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
   }
 
   async installFromStore(id) {

@@ -1576,6 +1576,20 @@
       transform: translate(-50%, 0);
     }
 
+    body.mini-mode .toast {
+      top: 50px;
+      bottom: auto;
+      width: max-content;
+      max-width: calc(100% - 24px);
+      padding: 5px 10px;
+    }
+
+    body.mini-mode .toast span:last-child {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
     .toast.error {
       border-color: rgba(248, 113, 113, .34);
       color: #ffd5d5;
@@ -12584,8 +12598,7 @@
         const audio = el.onlinePreviewAudio;
         const playing = state.status === "playing" ||
           !!(audio && !audio.paused && !audio.ended && audio.readyState >= 2);
-        const volumeScale = state.mute ? 1 :
-          Math.max(0.01, Math.min(1, (Number(state.volume) || 100) / 100));
+        const volumeScale = state.mute ? 1 : Math.max(0.01, baseVolume());
         const boostDb = 20 * Math.log10(1 / volumeScale);
         const minDb = analyser ? analyser.minDecibels : -100;
         const maxDb = analyser ? analyser.maxDecibels : -30;
@@ -13981,7 +13994,7 @@
 
       async function fadeOutAndPause() {
         const audio = el.onlinePreviewAudio;
-        const base = clamp((Number(state.volume) || 100) / 100, 0, 1);
+        const base = baseVolume();
         if (state.localMode && audio) {
           const steps = 20;
           for (let i = steps; i >= 0; i -= 1) {
@@ -14014,7 +14027,7 @@
       let prefetchState = { key: "", data: null, promise: null };
 
       function baseVolume() {
-        return clamp((Number(state.volume) || 100) / 100, 0, 1);
+        return clamp(state.volume / 100, 0, 1);
       }
 
       function cancelVolumeFade(restore) {
@@ -16065,12 +16078,12 @@
         const entries = readLocalFavorites();
         const items = entries.map((entry) => entry && entry.item).filter(Boolean);
         if (el.favoritesStatus) {
-          el.favoritesStatus.textContent = items.length ? `共 ${items.length} 首本地收藏` : "还没有收藏。播放歌曲时点击顶栏爱心即可收藏。";
+          el.favoritesStatus.textContent = items.length ? `共 ${items.length} 首本地收藏` : "还没有收藏。播放歌曲时按 F 即可收藏。";
         }
         renderSongRows(el.favoritesList, items, items, {
           currentId: state.localTrack?.id,
           emptyTitle: "还没有收藏",
-          emptySub: "播放歌曲时点击顶栏爱心即可收藏",
+          emptySub: "点击播放控制栏中「下一首」右侧的爱心即可收藏",
           onRemove: (item) => {
             toggleLocalFavorite(item);
             if (state.localTrack && state.localTrack.id === item.id) {
@@ -16480,7 +16493,7 @@
         }
         if (el.onlineInstallSample) {
           const installed = extensions.some((item) => item.id === "online-metadata");
-          el.onlineInstallSample.textContent = installed ? "重新安装 online-metadata" : "安装 online-metadata";
+          el.onlineInstallSample.textContent = onlineState.installBusy ? "安装中…" : installed ? "重新安装 online-metadata" : "安装 online-metadata";
           el.onlineInstallSample.disabled = onlineState.installBusy;
         }
 
@@ -16771,17 +16784,23 @@
           el.onlineInstallSample.disabled = true;
           el.onlineInstallSample.textContent = "安装中…";
         }
-        setOnlineStatus("正在从官方扩展商店安装 online-metadata…");
+        const setInstallHint = (message, isError = false) => {
+          el.onlineExtHint.textContent = message;
+          el.onlineExtHint.classList.toggle("error", isError);
+          setOnlineStatus(message, isError);
+        };
+        setInstallHint("正在从官方扩展商店安装 online-metadata…");
         try {
           const info = await window.desktopExtensions.installSample();
           toast(`已安装 ${info.name} v${info.version}`);
           onlineState.installBusy = false;
           await loadOnlineExtensions();
-          setOnlineStatus("扩展已安装，选择音源后即可搜索");
+          setInstallHint("扩展已安装，选择平台后即可搜索。");
         } catch (error) {
           onlineState.installBusy = false;
-          setOnlineStatus("安装失败：" + (error?.message || error), true);
-          toast("安装失败：" + (error?.message || error));
+          const reason = String(error?.message || error).replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/, "");
+          setInstallHint(`安装失败：${reason}。可重试，或用「导入 .alix」安装已下载的可信扩展。`, true);
+          toast("扩展安装失败，详情见扩展页", { error: true });
           renderOnlineExtensions();
         }
       }

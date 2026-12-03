@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, Tray, nativeImage, shell, dialog, screen, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, Tray, nativeImage, shell, dialog, screen, ipcMain, net } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const https = require("https");
@@ -633,6 +633,7 @@ if (!gotLock) {
 
     extensionHost = new ExtensionHost({
       userDataDir: app.getPath("userData"),
+      storeFetch: (url, options) => net.fetch(url, options),
       locale: String(app.getLocale() || "zh-CN").toLowerCase(),
       log
     });
