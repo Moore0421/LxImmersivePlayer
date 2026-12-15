@@ -31,11 +31,11 @@
 
 | 文件                              | 用途                    |
 | ------------------------------- | --------------------- |
-| `LxImmersivePlayer-1.3.6.exe`   | Windows x64 单文件便携版 |
-| `LxImmersivePlayer-1.3.6-arm64.exe` | Windows arm64 单文件便携版 |
+| `LxImmersivePlayer-1.4.0.exe`   | Windows x64 单文件便携版 |
+| `LxImmersivePlayer-1.4.0-arm64.exe` | Windows arm64 单文件便携版 |
 | `LxImmersivePlayerLauncher.exe` | Windows 启动器，自动启动同目录中版本号最高的播放器 |
 
-> 1.3.6 仅构建 Windows 版本；Linux AppImage 与 macOS .app 请继续使用 1.3.5 Release 中的产物。
+> 1.4.0 仅构建 Windows 版本；Linux AppImage 与 macOS .app 请继续使用 1.3.5 Release 中的产物。
 
 使用建议：
 
@@ -344,7 +344,7 @@ node node_modules/electron/install.js
 
 ### 跨平台与多架构兼容性（1.3.4 评估）
 
-1.3.5 已提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64。Linux / macOS 产物由 GitHub Actions 在对应平台构建；macOS 包未签名，首次打开需右键 → 打开。1.3.6 仅发布 Windows 版本。以下为已知注意事项：
+1.3.5 已提供 Windows x64 / arm64、Linux AppImage x64 / arm64 与 macOS .app（zip）x64 / arm64。Linux / macOS 产物由 GitHub Actions 在对应平台构建；macOS 包未签名，首次打开需右键 → 打开。1.3.6 与 1.4.0 仅发布 Windows 版本。以下为已知注意事项：
 
 - **主体代码可移植**：主进程、扩展宿主、音源宿主、媒体代理和渲染层均为纯 JavaScript，没有原生 node 模块；x64 与 arm64 可直接用对应 Electron 架构打包。
 - **Windows 专属代码**：DWM 圆角通过 PowerShell 调用 Win32 API（已用 `process.platform === "win32"` 保护）；洛雪路径探测依赖 PowerShell / 注册表（目前未自动调用）；启动器 `LxImmersivePlayerLauncher.exe` 为 Windows C# 程序；`portable` 目标与 `.ico` 图标仅适用于 Windows。
@@ -355,6 +355,13 @@ node node_modules/electron/install.js
 ***
 
 ## 版本记录
+
+### 1.4.0
+
+- 桌面运行时升级至 Electron 45.7.0，同步最新 Chromium / Node 安全与性能更新。
+- 同步上游组件：Color Thief 3.5.0、AMLL Core 0.7.2，均为当前最新版本。
+- 整合近期改动：进度条改为宽度直接渲染，减少合成层开销；浅色主题控件与面板补全可调强度毛玻璃。
+- 本版本仅提供 Windows x64 / arm64 与启动器。
 
 ### 1.3.6
 
@@ -530,7 +537,7 @@ $env:CSC_IDENTITY_AUTO_DISCOVERY="false"
 npm run dist
 ```
 
-输出：`dist/LxImmersivePlayer-1.3.6.exe`
+输出：`dist/LxImmersivePlayer-1.4.0.exe`
 
 ### 构建启动器
 
